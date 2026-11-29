@@ -24,8 +24,8 @@ export default defineConfig({
         scope: '/MOA/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        theme_color: '#f6f4ee',
-        background_color: '#f6f7f4',
+        theme_color: '#faf8f1',
+        background_color: '#faf8f1',
         icons: [
           {
             src: '/MOA/icons/chapel-v1-192.png',

@@ -1,0 +1,63 @@
+/* Roof terracotta + lawn olive, sampled from the MOA chapel icon. */
+:root {
+  --moa-olive: #59652f;
+  --moa-olive-rgb: 89, 101, 47;
+  --moa-olive-strong: #414d21;
+  --moa-olive-strong-rgb: 65, 77, 33;
+  --moa-olive-mid: #7d8945;
+  --moa-olive-mid-rgb: 125, 137, 69;
+  --moa-olive-soft: #c4cca0;
+  --moa-olive-soft-rgb: 196, 204, 160;
+  --moa-olive-tint: #e8ecd9;
+  --moa-olive-tint-rgb: 232, 236, 217;
+  --moa-olive-wash: #f3f5e9;
+  --moa-olive-wash-rgb: 243, 245, 233;
+  --moa-clay: #ad4d2a;
+  --moa-clay-rgb: 173, 77, 42;
+  --moa-clay-strong: #863a20;
+  --moa-clay-strong-rgb: 134, 58, 32;
+  --moa-clay-mid: #c96f48;
+  --moa-clay-mid-rgb: 201, 111, 72;
+  --moa-clay-soft: #e4b499;
+  --moa-clay-soft-rgb: 228, 180, 153;
+  --moa-clay-tint: #f4e2d4;
+  --moa-clay-tint-rgb: 244, 226, 212;
+  --moa-clay-wash: #fcf3e9;
+  --moa-clay-wash-rgb: 252, 243, 233;
+  --moa-ink: #2d3324;
+  --moa-ink-rgb: 45, 51, 36;
+  --moa-ink-soft: #4c533d;
+  --moa-ink-soft-rgb: 76, 83, 61;
+  --moa-muted: #69705a;
+  --moa-muted-rgb: 105, 112, 90;
+  --moa-muted-soft: #969b87;
+  --moa-muted-soft-rgb: 150, 155, 135;
+  --moa-border: #dcdcca;
+  --moa-border-rgb: 220, 220, 202;
+  --moa-border-soft: #e9e7d9;
+  --moa-border-soft-rgb: 233, 231, 217;
+  --moa-canvas: #faf8f1;
+  --moa-canvas-rgb: 250, 248, 241;
+  --moa-surface: #f3f0e5;
+  --moa-surface-rgb: 243, 240, 229;
+  --moa-white: #ffffff;
+  --moa-white-rgb: 255, 255, 255;
+  --moa-danger: #a4382d;
+  --moa-danger-rgb: 164, 56, 45;
+  color-scheme: light;
+}
+
+/* Shared brand roles; component files use these same primitives. */
+:root {
+  --moa-focus: var(--moa-clay);
+  --moa-primary: var(--moa-olive);
+  --moa-accent: var(--moa-clay);
+}
+
+:focus-visible { outline-color: var(--moa-focus); }
+input[type=checkbox], input[type=radio], input[type=range], progress { accent-color: var(--moa-primary); }
+
+/* Terracotta marks new actions; olive anchors navigation and reading. */
+.faith-title-brand h2, .sanctuary h2 em, .moa-launch h1 { color: var(--moa-clay); }
+.faith-social .faith-photo-fab, .faith-social .faith-write-fab { background: var(--moa-clay); box-shadow: 0 6px 20px rgb(var(--moa-clay-rgb) / .2); }
+.faith-gallery-author, .faith-author-avatar { border-color: var(--moa-clay-soft); }

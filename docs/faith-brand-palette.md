@@ -1,0 +1,7 @@
+# MOA chapel brand colours
+
+The existing pixel chapel icon supplies two anchors: olive lawn (#59652f) and terracotta roof (#ad4d2a). Shared primitives are in src/assets/faith/brand.css, imported by index.css before the app styles. Components reference these primitives instead of separate purple, blue and pink palettes.
+
+Olive anchors primary buttons, active navigation, selected scripture, inputs and switches. Terracotta highlights compose actions and the chapel/launch heading. Cream surfaces, warm borders and dark olive text provide a quiet reading background. All twenty interface stylesheets share the same palette, including lazy-loaded views, friends, notifications, login, comments and improvements. Inline pre-JavaScript launch art and installed PWA theme/background match the same palette. Custom avatar colours, scene material lighting, user-uploaded images and Google's sign-in identity are preserved.
+
+Verification: 269 existing tests; production build; native Chromium at 360/768/1440 pixels across all five tabs and email login. Computed primary background is rgb(89,101,47); checked no horizontal overflow and no page runtime errors. Reviewed chapel and scripture/question screenshots. White text contrasts 6.31:1 on olive and 5.42:1 on terracotta; main text and muted text on white contrast 13.04:1 and 5.16:1 respectively. Screenshots are workspace review artifacts, not shipped assets.

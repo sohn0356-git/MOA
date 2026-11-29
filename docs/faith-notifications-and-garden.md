@@ -14,7 +14,9 @@
 
 매일 선택한 시각과 IANA 시간대를 저장하는 설정, 기기 알림 권한·PushSubscription, Web Push VAPID 키, 서비스 워커 push/notificationclick, 매분 확인하는 Cloud Scheduler 처리 및 서버 함수가 준비되어 있다. 서버 시각 대신 작업의 scheduleTime을 사용해 지연/재시도에서도 기준 분과 일별 중복 방지를 유지한다. VAPID 비밀키·구독 암호화 키는 서버 전용 경로에 보관한다. 허용된 푸시 서비스 도메인만 받아 SSRF를 막으며 만료된 구독은 삭제한다. 계정 전환 시 같은 endpoint의 소유자를 변경하고 로그아웃 시 이 기기의 구독을 해제한다.
 
-운영 프로젝트의 Cloud Functions API와 Cloud Scheduler API가 비활성화되어 있다. 현재 배포 계정의 서비스 활성화 시도는 HTTP 403으로 거절되며 검사한 Functions 생성/갱신·Scheduler 생성·Service Usage·서비스 계정 사용 권한도 반환되지 않았다. 따라서 **앱을 닫은 상태의 매일 정시 푸시는 아직 활성화되지 않았다.**
+2026-11-29 재배포 확인(run 45796215388, attempt 4): Cloud Functions API는 HTTP 200이며 배포 계정에 Functions 생성·조회·수정·IAM 정책 권한이 있다. 현재 직접적인 실패는 Artifact Registry API 미활성화와 활성화 권한 거절이다. Scheduler API는 cloudscheduler.jobs.list 권한 부족으로 HTTP 403을 반환한다. **앱을 닫은 상태의 예약 푸시는 아직 활성화되지 않았다.** 선택한 발송 방식은 Firebase Cloud Functions이며 Supabase나 GitHub 예약 발송으로 전환하지 않았다.
+
+프로젝트 moa-gj에서 Artifact Registry API를 활성화해야 한다: https://console.cloud.google.com/apis/library/artifactregistry.googleapis.com?project=moa-gj . Cloud Build API 활성화 여부도 함께 확인한다. GitHub 배포 계정 firebase-adminsdk-fbsvc@moa-gj.iam.gserviceaccount.com 에 Scheduler 작업 관리 권한(Cloud Scheduler Admin)이 필요하다. Functions 실행 계정을 사용할 수 있는 iam.serviceAccounts.actAs 권한(Service Account User)도 배포 대상 계정 범위에서 확인한다. 현재 연결된 GitHub 배포 계정은 이 API/IAM 설정을 직접 변경할 권한이 없다. 권한 검사를 우회하거나 준비 플래그를 수동으로 켜지 않았다.
 
 알림 권한을 허용하면 로그인 계정에 기본 매일 07:00 알림을 활성화한다. 알림을 여러 개 추가하고 각각 월~일, 시간, 활성화 상태를 수정하거나 삭제한다. 7일을 모두 선택하면 “매일”, 일부는 “월·수·금”처럼 표시한다. 마지막 알림 삭제와 사용자의 끄기 선택은 재실행 후에도 유지한다. faithReminders/{uid}의 version:2 schedules를 소유자만 수정하며 시간·요일 값을 규칙으로 검증한다. 기존 매일 알림은 같은 시간으로 마이그레이션한다.
 

@@ -1,4 +1,4 @@
- :root { --faith-orchid:#A53EB5; --faith-primary:#863292; --faith-melon:#FFB199; --faith-selected:#FFF0E9; --faith-bg:#FFFFFF; --faith-text:#222127; --faith-muted:#62616B; --faith-border:#E5E3E8; --faith-radius:12px; --faith-chip-radius:8px; --faith-space-1:4px; --faith-space-2:8px; --faith-space-3:12px; --faith-space-4:16px; --faith-space-5:20px; --faith-space-6:24px; --faith-space-8:32px; }
+ :root { --faith-orchid:var(--moa-olive); --faith-primary:var(--moa-olive); --faith-melon:var(--moa-clay-soft); --faith-selected:var(--moa-clay-wash); --faith-bg:#FFFFFF; --faith-text:var(--moa-ink); --faith-muted:var(--moa-muted); --faith-border:var(--moa-border-soft); --faith-radius:12px; --faith-chip-radius:8px; --faith-space-1:4px; --faith-space-2:8px; --faith-space-3:12px; --faith-space-4:16px; --faith-space-5:20px; --faith-space-6:24px; --faith-space-8:32px; }
 .faith-icon { width:24px; height:24px; flex-shrink:0; }
 .faith-reaction { display:inline-flex; align-items:center; gap:6px; min-height:44px; min-width:44px; border:0; padding:0 6px; background:transparent; color:var(--faith-text); font:inherit; font-size:14px; }
 .faith-reaction svg { width:22px; height:22px; }

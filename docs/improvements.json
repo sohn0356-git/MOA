@@ -146,7 +146,7 @@
     "title": "개발자님 홈화면 추가하고 알림 받을수 있을까요?",
     "body": "댓글 알림이나\n묵상 시간 알림있으면 좋을거같아요",
     "status": "planned",
-    "evidence": "Installable PWA already exists and in-app comment notifications are implemented. Daily time/timezone settings, authenticated push subscription, SW push handling, scheduled worker and server-readiness gating are implemented and tested locally. Production Cloud Functions and Cloud Scheduler APIs are disabled; actual enable attempts return HTTP 403 and deploy identity lacks required permissions. Daily OS push remains disabled in UI and this original board request must remain incomplete until APIs/permissions are configured and the scheduler is verified. See docs/faith-notifications-and-garden.md."
+    "evidence": "Cloud Functions remains the selected sender. Re-ran notification deployment on 2026-11-29 (run 45796215388 attempt 4): Functions API returns 200 and deployment permissions exist, but Artifact Registry API is disabled and enabling it is denied; Scheduler listing returns missing cloudscheduler.jobs.list. No production scheduler was verified and closed-app push remains incomplete. Pure notification logic tests pass. Retain this original board request as planned until deployment, subscription and real push delivery are verified."
   },
   {
     "id": "faith-first-notification-permission",
@@ -205,5 +205,12 @@
     "body": "예배당 첫 화면은 계정과 앱 준비가 끝나면 표시하고 말씀·개인 기록·공개 피드 응답을 기다리지 않습니다. 예배당·친구 마을·개선 게시판 코드를 분리합니다. 공개 피드 사진 최대 48개를 6시간 캐시해 즉시 표시하고 실시간 갱신하며, 최초 조회 중에는 스켈레톤, 실패 시 재시도를 표시합니다. 실제 조회 성공 후 결과가 없을 때만 빈 피드를 안내합니다.",
     "status": "implemented",
     "evidence": "Reviewed live board (31 items) and existing manifest; no duplicate startup performance request. All 269 unit/component tests pass, including new unrelated-data boot gating, pending/error/empty gallery distinction and cache replacement/expiry/corruption. Production build passes. Real mobile Chromium with Firebase HTTP/WebSocket blocked opens chapel in 674–793 ms locally, displays cached public photo or loading skeleton without false empty UI. Existing eight-route production boot checks pass. Local timings are not a guarantee for user devices."
+  },
+  {
+    "id": "faith-chapel-brand-palette",
+    "title": "예배당 로고의 올리브·테라코타 색상으로 앱 전체 통일",
+    "body": "로고의 잔디 올리브 그린과 지붕 테라코타를 공통 팔레트로 사용합니다. 피드·묵상·기도·예배당·질문·내 기록·친구·설정·알림·로그인·댓글·시작 화면의 버튼, 선택 표시, 입력창, 테두리와 배경을 통일하고 본문에는 따뜻한 중성색을 사용합니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live suggestions board (32 items) and manifest with no duplicate brand request. Twenty stylesheets now share brand.css colour primitives; static launch and PWA colours match. All 269 existing tests pass. Production mobile/tablet/desktop Chromium checks at 360/768/1440 cover five tabs, email dialog, computed olive/clay palette, no horizontal overflow and no runtime errors; screenshots reviewed. Primary white-text contrast: olive 6.31:1, terracotta 5.42:1. Character-selected colours, artwork material lighting and Google sign-in mark retain their own semantic colours."
   }
 ]
