@@ -216,8 +216,8 @@
   {
     "id": "faith-chapel-quote-size",
     "title": "예배당 말씀 카드의 장식 따옴표 크기 축소",
-    "body": "말씀 카드의 장식 쌍따옴표를 150px에서 32px로 줄이고 위쪽 음수 위치를 카드 내부 8px로 조정해 작은 예배당 카드와 균형을 맞춥니다.",
+    "body": "따옴표를 카드 구석의 독립 장식 대신 말씀 문장 앞뒤에 작은 인라인 인용 부호로 표시합니다. 예배당 말씀 카드의 위쪽 안쪽 여백을 24px로 늘리고 본문은 13px·줄높이 1.9, 본문 아래 간격은 14px로 정리합니다.",
     "status": "implemented",
-    "evidence": "Reviewed live board (33 items) and manifest; no matching quote-size request. Production build passes. Native Chromium with real sanctuary and compact styles confirms computed 32px quote size, 32px line height and top 8px at 360/768/1440px; screenshots reviewed. This is a decorative CSS change; no new unit tests added."
+    "evidence": "Reviewed live board (34 items), reused existing codex-faith-chapel-quote-size without a duplicate. Production build passes. Native Chromium with actual sanctuary and compact styles at 360/768/1440px verifies inline/static opening and closing quotes, no corner pseudo-element and 25px border-to-text gap (24px padding + 1px border). Mobile screenshot reviewed for natural quote flow, comfortable top spacing and footer separation. Decorative CSS change; no new unit tests."
   }
 ]

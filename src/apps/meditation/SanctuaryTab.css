@@ -35,7 +35,7 @@
 .sanctuary-light-switch button{display:flex;align-items:center;gap:7px;padding:8px 16px;border:1px solid transparent;background:none;border-radius:30px;color:var(--moa-muted-soft);font-size:11px}
 .sanctuary-light-switch button[aria-pressed=true]{background:var(--moa-canvas);border-color:var(--moa-border);color:var(--moa-olive);box-shadow:0 3px 8px rgb(var(--moa-olive-strong-rgb) / 0.039)}
 .sanctuary-verse-card{padding:26px 24px;border:1px solid var(--moa-border);border-radius:22px;background:linear-gradient(135deg,var(--moa-border-soft),var(--moa-border-soft));position:relative;overflow:hidden}
-.sanctuary-verse-card:after{content:'“';position:absolute;right:12px;top:8px;font-family:Georgia,serif;font-size:32px;line-height:1;color:rgb(var(--moa-border-rgb) / 0.188);pointer-events:none}
+.sanctuary-verse-card>p:before{content:'“';margin-right:.2em}.sanctuary-verse-card>p:after{content:'”';margin-left:.2em}.sanctuary-verse-card>p:before,.sanctuary-verse-card>p:after{font-family:Georgia,serif;font-size:1.25em;line-height:0;color:var(--moa-clay);vertical-align:-.08em}
 .sanctuary-verse-card>p{position:relative;z-index:1;font-size:14px;font-weight:500;line-height:2.1;margin:18px 0;color:var(--moa-olive)}
 .sanctuary-verse-card>div{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:10px;color:var(--moa-muted)}
 .sanctuary-verse-card button{display:flex;gap:4px;align-items:center;border:0;background:none;color:var(--moa-muted);font-size:10px;padding:5px 0}
