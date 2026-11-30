@@ -212,5 +212,12 @@
     "body": "로고의 잔디 올리브 그린과 지붕 테라코타를 공통 팔레트로 사용합니다. 피드·묵상·기도·예배당·질문·내 기록·친구·설정·알림·로그인·댓글·시작 화면의 버튼, 선택 표시, 입력창, 테두리와 배경을 통일하고 본문에는 따뜻한 중성색을 사용합니다.",
     "status": "implemented",
     "evidence": "Reviewed live suggestions board (32 items) and manifest with no duplicate brand request. Twenty stylesheets now share brand.css colour primitives; static launch and PWA colours match. All 269 existing tests pass. Production mobile/tablet/desktop Chromium checks at 360/768/1440 cover five tabs, email dialog, computed olive/clay palette, no horizontal overflow and no runtime errors; screenshots reviewed. Primary white-text contrast: olive 6.31:1, terracotta 5.42:1. Character-selected colours, artwork material lighting and Google sign-in mark retain their own semantic colours."
+  },
+  {
+    "id": "faith-chapel-quote-size",
+    "title": "예배당 말씀 카드의 장식 따옴표 크기 축소",
+    "body": "말씀 카드의 장식 쌍따옴표를 150px에서 32px로 줄이고 위쪽 음수 위치를 카드 내부 8px로 조정해 작은 예배당 카드와 균형을 맞춥니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live board (33 items) and manifest; no matching quote-size request. Production build passes. Native Chromium with real sanctuary and compact styles confirms computed 32px quote size, 32px line height and top 8px at 360/768/1440px; screenshots reviewed. This is a decorative CSS change; no new unit tests added."
   }
 ]
