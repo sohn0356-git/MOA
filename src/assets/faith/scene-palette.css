@@ -1,0 +1,4 @@
+/* Artwork materials and lighting, independent of interface brand colours. */
+.sanctuary{--room-wall-top:#ded9c7;--room-wall:#eae4d3;--room-side:#c7c5b4;--room-trim:#a89c77;--room-window-top:#fff8de;--room-window:#e5cc93;--room-floor-top:#c9c5ad;--room-floor:#aaa98d;--room-aisle:#f3ead2;--room-wood:#898570;--room-pew-top:#aaa58c;}
+.sanctuary[data-light=day]{--room-wall-top:#e8e8db;--room-wall:#f3eedf;--room-side:#d0d3c4;--room-trim:#a4a582;--room-window-top:#f8fcf0;--room-window:#d3e1c3;--room-floor-top:#dbd6bb;--room-floor:#b9b89c;--room-aisle:#fff5d7}
+.sanctuary[data-light=evening]{--room-wall-top:#313d3c;--room-wall:#4a5148;--room-side:#293b36;--room-trim:#8d876c;--room-window-top:#a59c85;--room-window:#deb87d;--room-floor-top:#5b6454;--room-floor:#3a4c40;--room-aisle:#a5a081;--room-wood:#454f42;--room-pew-top:#777b60}

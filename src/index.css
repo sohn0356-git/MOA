@@ -1,4 +1,5 @@
 @import './assets/faith/brand.css';
+@import './assets/faith/scene-palette.css';
 
 :root {
   color: var(--moa-ink);
@@ -11,23 +12,23 @@
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   --bg: var(--moa-surface);
-  --surface: rgb(255 255 255 / 84%);
-  --surface-strong: #ffffff;
-  --surface-muted: rgb(var(--moa-canvas-rgb) / 0.820);
-  --stroke: rgb(var(--moa-ink-rgb) / 0.100);
-  --stroke-strong: rgb(var(--moa-ink-rgb) / 0.180);
+  --surface: color-mix(in srgb, var(--moa-white) 84%, transparent);
+  --surface-strong: var(--moa-white);
+  --surface-muted: color-mix(in srgb, var(--moa-canvas) 82%, transparent);
+  --stroke: color-mix(in srgb, var(--moa-ink) 10%, transparent);
+  --stroke-strong: color-mix(in srgb, var(--moa-ink) 18%, transparent);
   --text: var(--moa-ink);
   --text-muted: var(--moa-muted);
   --text-faint: var(--moa-muted-soft);
-  --blue: var(--moa-olive);
-  --blue-dark: var(--moa-olive);
-  --green: var(--moa-olive);
-  --orange: var(--moa-clay);
-  --red: var(--moa-clay);
-  --purple: var(--moa-olive);
-  --shadow-sm: 0 1px 2px rgb(var(--moa-olive-strong-rgb) / 0.060);
-  --shadow-md: 0 12px 30px rgb(var(--moa-olive-strong-rgb) / 0.100);
-  --shadow-lg: 0 24px 70px rgb(var(--moa-olive-strong-rgb) / 0.180);
+  --blue: var(--moa-primary);
+  --blue-dark: var(--moa-primary);
+  --green: var(--moa-primary);
+  --orange: var(--moa-accent);
+  --red: var(--moa-accent);
+  --purple: var(--moa-primary);
+  --shadow-sm: 0 1px 2px color-mix(in srgb, var(--moa-primary-strong) 6%, transparent);
+  --shadow-md: 0 12px 30px color-mix(in srgb, var(--moa-primary-strong) 10%, transparent);
+  --shadow-lg: 0 24px 70px color-mix(in srgb, var(--moa-primary-strong) 18%, transparent);
   --blur: saturate(180%) blur(22px);
 }
 
@@ -62,7 +63,7 @@
 html {
   min-height: 100%;
   background:
-    radial-gradient(circle at 16% 0%, rgb(255 255 255 / 92%) 0 28%, transparent 48%),
+    radial-gradient(circle at 16% 0%, color-mix(in srgb, var(--moa-white) 92%, transparent) 0 28%, transparent 48%),
     linear-gradient(180deg, var(--moa-canvas) 0%, var(--bg) 42%, var(--moa-surface) 100%);
 }
 
@@ -91,7 +92,7 @@ select:disabled {
 }
 
 ::selection {
-  color: #ffffff;
+  color: var(--moa-white);
   background: var(--blue);
 }
 
@@ -130,7 +131,7 @@ select:disabled {
 .utility-panel input:focus,
 .utility-panel textarea:focus,
 .utility-panel select:focus{
-  outline: 3px solid rgb(var(--moa-olive-rgb) / 0.240);
+  outline: 3px solid color-mix(in srgb, var(--moa-primary) 24%, transparent);
   outline-offset: 3px;
 }
 .update-banner{
@@ -141,10 +142,10 @@ select:disabled {
   margin-bottom: 16px;
   border-radius: 20px;
   padding: 15px 16px;
-  color: #ffffff;
+  color: var(--moa-white);
   background:
-    linear-gradient(145deg, rgb(255 255 255 / 20%), transparent 42%),
-    linear-gradient(135deg, var(--moa-olive), var(--moa-olive));
+    linear-gradient(145deg, color-mix(in srgb, var(--moa-white) 20%, transparent), transparent 42%),
+    linear-gradient(135deg, var(--moa-primary), var(--moa-primary));
 }
 .update-banner strong,
 .update-banner p{
@@ -157,7 +158,7 @@ select:disabled {
 }
 .update-banner p{
   margin-top: 3px;
-  color: rgb(255 255 255 / 78%);
+  color: color-mix(in srgb, var(--moa-white) 78%, transparent);
   font-size: 13px;
   line-height: 1.4;
 }
@@ -167,8 +168,8 @@ select:disabled {
   border-radius: 999px;
   padding: 10px 14px;
   color: var(--blue);
-  background: #ffffff;
-  box-shadow: 0 8px 18px rgb(var(--moa-olive-strong-rgb) / 0.120);
+  background: var(--moa-white);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--moa-primary-strong) 12%, transparent);
   cursor: pointer;
 }
 .sub-app{
@@ -220,8 +221,8 @@ select:disabled {
   border-radius: 14px;
   padding: 12px 13px;
   color: var(--text);
-  background: rgb(255 255 255 / 72%);
-  box-shadow: inset 0 1px 1px rgb(var(--moa-olive-strong-rgb) / 0.030);
+  background: color-mix(in srgb, var(--moa-white) 72%, transparent);
+  box-shadow: inset 0 1px 1px color-mix(in srgb, var(--moa-primary-strong) 3%, transparent);
 }
 .utility-panel textarea,
 .suggestion-composer textarea{
@@ -243,9 +244,9 @@ select:disabled {
   border: 0;
   border-radius: 999px;
   padding: 9px 18px;
-  color: #ffffff;
+  color: var(--moa-white);
   background: var(--blue);
-  box-shadow: 0 10px 20px rgb(var(--moa-olive-rgb) / 0.220);
+  box-shadow: 0 10px 20px color-mix(in srgb, var(--moa-primary) 22%, transparent);
   font-weight: 800;
   cursor: pointer;
 }
@@ -271,7 +272,7 @@ select:disabled {
   border: 1px solid var(--stroke);
   border-radius: 999px;
   padding: 7px 11px;
-  background: rgb(255 255 255 / 64%);
+  background: color-mix(in srgb, var(--moa-white) 64%, transparent);
 }
 .suggestion-summary strong{
   color: var(--text);
@@ -282,7 +283,7 @@ select:disabled {
   border-radius: 18px;
   padding: 18px;
   color: var(--text-muted);
-  background: rgb(255 255 255 / 52%);
+  background: color-mix(in srgb, var(--moa-white) 52%, transparent);
   text-align: center;
 }
 .suggestion-list{
@@ -296,11 +297,11 @@ select:disabled {
   border: 1px solid var(--stroke);
   border-radius: 18px;
   padding: 14px;
-  background: rgb(255 255 255 / 76%);
+  background: color-mix(in srgb, var(--moa-white) 76%, transparent);
   box-shadow: var(--shadow-sm);
 }
 .suggestion-item-complete{
-  background: rgb(var(--moa-olive-strong-rgb) / 0.040);
+  background: color-mix(in srgb, var(--moa-primary-strong) 4%, transparent);
 }
 .suggestion-status{
   display: inline-flex;
@@ -311,7 +312,7 @@ select:disabled {
   border-radius: 999px;
   padding: 7px 10px;
   color: var(--text);
-  background: #ffffff;
+  background: var(--moa-white);
   font-size: 12px;
   font-weight: 850;
 }
@@ -370,20 +371,20 @@ select:disabled {
   font-size: 14px;
 }
 .app-error{
-  color: var(--moa-clay);
-  background: rgb(var(--moa-clay-rgb) / 0.120);
+  color: var(--moa-accent);
+  background: color-mix(in srgb, var(--moa-accent) 12%, transparent);
 }
 .app-muted{
   color: var(--text-muted);
-  background: rgb(255 255 255 / 62%);
+  background: color-mix(in srgb, var(--moa-white) 62%, transparent);
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 .faith-screen {
-  --faith-orchid: var(--moa-olive);
-  --faith-primary: var(--moa-olive);
-  --faith-melon: var(--moa-clay-soft);
-  --faith-selected: var(--moa-clay-wash);
-  --faith-bg: #ffffff;
+  --faith-orchid: var(--moa-primary);
+  --faith-primary: var(--moa-primary);
+  --faith-melon: var(--moa-accent-soft);
+  --faith-selected: var(--moa-accent-wash);
+  --faith-bg: var(--moa-white);
   --faith-text: var(--moa-ink);
   --faith-muted: var(--moa-muted);
   --faith-border: var(--moa-border-soft);
@@ -397,7 +398,7 @@ select:disabled {
 
 .faith-header {
   align-items: center;
-  background: #ffffff;
+  background: var(--moa-white);
   border-bottom: 1px solid var(--faith-border);
   display: grid;
   grid-template-columns: 44px minmax(0, 1fr) auto;
@@ -482,7 +483,7 @@ select:disabled {
   background: var(--faith-primary);
   border: 0;
   border-radius: 12px;
-  color: white;
+  color: var(--moa-white);
   display: inline-flex;
   font: inherit;
   font-weight: 600;
@@ -576,7 +577,7 @@ select:disabled {
 .faith-field textarea,
 .faith-comment-composer,
 .faith-file-field {
-  background: white;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 12px;
 }
@@ -638,7 +639,7 @@ select:disabled {
 }
 
 .faith-textarea-wrap em {
-  color: rgb(var(--moa-ink-soft-rgb) / 0.450);
+  color: color-mix(in srgb, var(--moa-ink-soft) 45%, transparent);
   font-size: 12px;
   font-style: normal;
   font-weight: 700;
@@ -964,7 +965,7 @@ select:disabled {
 
 .faith-alert-error {
   background: var(--moa-surface);
-  color: var(--moa-clay);
+  color: var(--moa-accent);
 }
 
 .faith-alert-success {
@@ -1012,7 +1013,7 @@ select:disabled {
 }
 
 .faith-week button {
-  background: white;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 12px;
   color: var(--faith-text);
@@ -1044,11 +1045,11 @@ select:disabled {
 }
 
 .faith-bottom-nav {
-  background: rgb(255 255 255 / 96%);
+  background: color-mix(in srgb, var(--moa-white) 96%, transparent);
   border: 1px solid var(--faith-border);
   border-radius: 16px;
   bottom: calc(12px + env(safe-area-inset-bottom));
-  box-shadow: 0 12px 28px rgb(var(--moa-ink-rgb) / 0.100);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--moa-ink) 10%, transparent);
   display: grid;
   gap: 2px;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1117,7 +1118,7 @@ select:disabled {
 }
 
 .app-shell-faith {
-  background: #ffffff;
+  background: var(--moa-white);
   margin: 0;
   max-width: none;
   min-height: 100svh;
@@ -1168,9 +1169,9 @@ select:disabled {
 
 .faith-ai-toggle span {
   align-items: center;
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 999px;
-  box-shadow: 0 2px 8px rgb(var(--moa-ink-rgb) / 0.120);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--moa-ink) 12%, transparent);
   display: inline-flex;
   font-size: 10px;
   font-weight: 800;
@@ -1187,7 +1188,7 @@ select:disabled {
 }
 
 .faith-ai-toggle[aria-pressed='true'] span {
-  background: #ffffff;
+  background: var(--moa-white);
   transform: translateX(24px);
 }
 
@@ -1227,7 +1228,7 @@ select:disabled {
 .faith-reading,
 .faith-detail,
 .faith-compose-screen {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 0;
   border-radius: 0;
   display: grid;
@@ -1238,7 +1239,7 @@ select:disabled {
 .faith-photo-post,
 .faith-prayer-post,
 .faith-question-post {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 0;
   border-bottom: 1px solid var(--faith-border);
   border-radius: 0;
@@ -1605,7 +1606,7 @@ select:disabled {
 }
 
 .faith-bottom-nav {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 0;
   border-radius: 0;
   border-top: 1px solid var(--faith-border);
@@ -1646,7 +1647,7 @@ select:disabled {
 .faith-field textarea,
 .faith-search-row input,
 .faith-comment-composer input {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--moa-border);
   border-radius: 11px;
   outline: none;
@@ -1660,7 +1661,7 @@ select:disabled {
 .faith-search-row label:focus-within,
 .faith-file-field:focus-within {
   border-color: var(--faith-primary);
-  box-shadow: 0 0 0 2px rgb(var(--moa-olive-rgb) / 0.100);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--moa-primary) 10%, transparent);
 }
 
 .faith-search-row input:focus {
@@ -1758,7 +1759,7 @@ select:disabled {
 }
 
 .faith-tags span {
-  background: #ffffff;
+  background: var(--moa-white);
   border-color: var(--faith-border);
   color: var(--faith-muted);
 }
@@ -1771,7 +1772,7 @@ select:disabled {
 .faith-tag-chip.is-selected,
 .faith-tags button[aria-pressed='true'] {
   background: var(--faith-primary);
-  color: #ffffff;
+  color: var(--moa-white);
 }
 
 .faith-suggestions {
@@ -1782,7 +1783,7 @@ select:disabled {
 }
 
 .faith-suggestions button {
-  background: #ffffff;
+  background: var(--moa-white);
   border-color: var(--faith-border);
   color: var(--faith-text);
 }
@@ -1860,7 +1861,7 @@ select:disabled {
 
 .faith-sheet-backdrop {
   align-items: end;
-  background: rgb(var(--moa-ink-rgb) / 0.240);
+  background: color-mix(in srgb, var(--moa-ink) 24%, transparent);
   display: flex;
   inset: 0;
   justify-content: center;
@@ -1871,9 +1872,9 @@ select:disabled {
 
 .faith-verse-sheet,
 .faith-photo-detail {
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 16px 16px 12px 12px;
-  box-shadow: 0 18px 50px rgb(var(--moa-ink-rgb) / 0.180);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--moa-ink) 18%, transparent);
   max-height: min(78svh, 640px);
   max-width: 430px;
   overflow: auto;
@@ -1889,7 +1890,7 @@ select:disabled {
 
 .faith-verse-picker button {
   align-items: start;
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 12px;
   color: var(--faith-text);
@@ -2002,7 +2003,7 @@ select:disabled {
 
 .faith-photo-frame {
   aspect-ratio: 4 / 3;
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 10px;
   margin-inline: 0;
   overflow: hidden;
@@ -2043,8 +2044,8 @@ select:disabled {
   border: 0;
   border-radius: 999px;
   bottom: calc(72px + env(safe-area-inset-bottom));
-  box-shadow: 0 10px 24px rgb(var(--moa-olive-rgb) / 0.280);
-  color: #ffffff;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--moa-primary) 28%, transparent);
+  color: var(--moa-white);
   display: inline-flex;
   height: 52px;
   justify-content: center;
@@ -2100,7 +2101,7 @@ select:disabled {
 }
 
 .faith-photo-detail > button {
-  background: rgb(255 255 255 / 86%);
+  background: color-mix(in srgb, var(--moa-white) 86%, transparent);
   position: absolute;
   right: 20px;
   top: 20px;
@@ -2258,7 +2259,7 @@ select:disabled {
 
 .faith-photo-frame {
   aspect-ratio: 4 / 3;
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 10px;
 }
 
@@ -2330,10 +2331,10 @@ select:disabled {
 }
 
 .faith-more-menu > div {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 10px;
-  box-shadow: 0 12px 28px rgb(var(--moa-ink-rgb) / 0.140);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--moa-ink) 14%, transparent);
   display: grid;
   min-width: 96px;
   padding: 6px;
@@ -2403,7 +2404,7 @@ select:disabled {
 
 .faith-qna-search:focus-within {
   border-color: var(--faith-primary);
-  box-shadow: 0 0 0 2px rgb(var(--moa-olive-rgb) / 0.100);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--moa-primary) 10%, transparent);
 }
 
 .faith-qna-search input {
@@ -2452,8 +2453,8 @@ select:disabled {
   border: 0;
   border-radius: 999px;
   bottom: calc(72px + env(safe-area-inset-bottom));
-  box-shadow: 0 10px 22px rgb(var(--moa-olive-rgb) / 0.240);
-  color: #ffffff;
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--moa-primary) 24%, transparent);
+  color: var(--moa-white);
   display: inline-flex;
   height: 52px;
   justify-content: center;
@@ -2536,10 +2537,10 @@ select:disabled {
 .faith-profile-photo-edit > button {
   align-items: center;
   background: var(--faith-primary);
-  border: 2px solid #ffffff;
+  border: 2px solid var(--moa-white);
   border-radius: 999px;
   bottom: -2px;
-  color: #ffffff;
+  color: var(--moa-white);
   display: inline-flex;
   height: 28px;
   justify-content: center;
@@ -2567,7 +2568,7 @@ select:disabled {
 }
 
 .faith-outline-button {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--moa-border);
   border-radius: 10px;
   color: var(--faith-text);
@@ -2664,7 +2665,7 @@ select:disabled {
 }
 
 .faith-action-sheet {
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 16px;
   display: grid;
   gap: 2px;
@@ -2677,7 +2678,7 @@ select:disabled {
 .faith-action-sheet button,
 .faith-action-sheet label {
   align-items: center;
-  background: #ffffff;
+  background: var(--moa-white);
   border: 0;
   border-radius: 10px;
   color: var(--faith-primary);
@@ -2769,9 +2770,9 @@ select:disabled {
 }
 
 .faith-license-sheet {
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 16px 16px 12px 12px;
-  box-shadow: 0 18px 50px rgb(var(--moa-ink-rgb) / 0.180);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--moa-ink) 18%, transparent);
   display: grid;
   gap: 12px;
   max-height: min(82svh, 700px);
@@ -2879,9 +2880,9 @@ select:disabled {
 }
 
 .faith-date-sheet {
-  background: #ffffff;
+  background: var(--moa-white);
   border-radius: 16px 16px 12px 12px;
-  box-shadow: 0 18px 50px rgb(var(--moa-ink-rgb) / 0.180);
+  box-shadow: 0 18px 50px color-mix(in srgb, var(--moa-ink) 18%, transparent);
   display: grid;
   gap: 12px;
   max-height: min(82svh, 640px);
@@ -2936,7 +2937,7 @@ select:disabled {
 .faith-tool-button,
 .faith-language-menu > button {
   align-items: center;
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 999px;
   color: var(--faith-text);
@@ -2963,10 +2964,10 @@ select:disabled {
 }
 
 .faith-language-menu > div {
-  background: #ffffff;
+  background: var(--moa-white);
   border: 1px solid var(--faith-border);
   border-radius: 10px;
-  box-shadow: 0 12px 28px rgb(var(--moa-ink-rgb) / 0.140);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--moa-ink) 14%, transparent);
   display: grid;
   min-width: 112px;
   padding: 6px;

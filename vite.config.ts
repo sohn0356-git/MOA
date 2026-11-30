@@ -1,12 +1,22 @@
 import react from '@vitejs/plugin-react'
+import {readBrandTheme} from './build/brandTheme.ts'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
+
+const brandTheme=readBrandTheme()
 
 // https://vite.dev/config/
 export default defineConfig({
   base: '/MOA/',
   build: { manifest: true },
   plugins: [
+    {
+      name:'moa-root-theme',
+      transformIndexHtml:{order:'pre',handler(html){
+        const theme=readBrandTheme()
+        return html.replaceAll('__MOA_CANVAS__',theme.canvas).replace('__MOA_ROOT_THEME__',theme.roots)
+      }},
+    },
     react(),
     VitePWA({
       strategies: 'injectManifest',
@@ -24,8 +34,8 @@ export default defineConfig({
         scope: '/MOA/',
         display: 'standalone',
         orientation: 'portrait-primary',
-        theme_color: '#faf8f1',
-        background_color: '#faf8f1',
+        theme_color: brandTheme.canvas,
+        background_color: brandTheme.canvas,
         icons: [
           {
             src: '/MOA/icons/chapel-v1-192.png',

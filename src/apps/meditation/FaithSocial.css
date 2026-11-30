@@ -1,16 +1,16 @@
 /* MOA Faith social system. Scoped to Faith; other MOA apps retain their UI. */
-.faith-screen.faith-social{--faith-primary:var(--moa-olive);--faith-orchid:var(--moa-olive);--faith-text:var(--moa-ink);--faith-muted:var(--moa-muted);--faith-border:var(--moa-border-soft);--faith-coral:var(--moa-clay-mid);background:#fff;color:var(--faith-text);max-width:680px;margin:0 auto;border:0;border-radius:0;min-height:100svh;box-shadow:0 0 0 1px var(--moa-border-soft);font-size:15px;line-height:1.7}
-.faith-social .faith-header{position:sticky;top:0;z-index:25;min-height:72px;padding-block:12px;background:rgba(255,255,255,.96);border-bottom:1px solid var(--faith-border);backdrop-filter:blur(16px);flex-wrap:wrap;gap:10px}
+.faith-screen.faith-social{--faith-primary:var(--moa-primary);--faith-orchid:var(--moa-primary);--faith-text:var(--moa-ink);--faith-muted:var(--moa-muted);--faith-border:var(--moa-border-soft);--faith-coral:var(--moa-accent-mid);background:var(--moa-white);color:var(--faith-text);max-width:680px;margin:0 auto;border:0;border-radius:0;min-height:100svh;box-shadow:0 0 0 1px var(--moa-border-soft);font-size:15px;line-height:1.7}
+.faith-social .faith-header{position:sticky;top:0;z-index:25;min-height:72px;padding-block:12px;background:color-mix(in srgb, var(--moa-white) 96%, transparent);border-bottom:1px solid var(--faith-border);backdrop-filter:blur(16px);flex-wrap:wrap;gap:10px}
 .faith-social .faith-title h2{font-size:22px;letter-spacing:-.8px;font-weight:800}
 .faith-social .faith-entry-account{gap:6px;flex-wrap:wrap}
 .faith-social .faith-entry-account select,.faith-social .faith-entry-google{min-height:40px;border-color:var(--moa-border-soft);border-radius:12px;background:var(--moa-canvas);color:var(--moa-ink-soft);font-size:11px}
 .faith-social .faith-content{padding-top:20px}
 .faith-social .faith-stack{gap:24px}
 .faith-social .faith-feed-intro{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 20px;border-radius:20px;background:linear-gradient(120deg,var(--moa-surface),var(--moa-surface));border:1px solid var(--moa-border-soft)}
-.faith-social-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.6px;color:var(--moa-olive)}
+.faith-social-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.6px;color:var(--moa-primary)}
 .faith-social .faith-feed-intro h3{font-size:20px;letter-spacing:-.7px;margin:5px 0}
 .faith-social .faith-feed-intro p{font-size:12px;color:var(--moa-muted);margin:0}
-.faith-social .faith-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:12px 18px;background:var(--moa-olive);border:0;border-radius:14px;color:white;font-weight:700;box-shadow:none}
+.faith-social .faith-primary{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:12px 18px;background:var(--moa-primary);border:0;border-radius:14px;color:var(--moa-white);font-weight:700;box-shadow:none}
 .faith-social .faith-feed-intro .faith-primary{flex-shrink:0;font-size:12px;padding:12px}
 .faith-social .faith-primary svg{width:18px;height:18px}
 .faith-social .faith-youtube-section{border:1px solid var(--faith-border);border-radius:16px;padding:16px;background:var(--moa-canvas)}
@@ -19,7 +19,7 @@
 .faith-social .faith-cross-section>.faith-section-head h3{font-size:19px;letter-spacing:-.6px}
 .faith-social .faith-cross-section>.faith-muted{font-size:12px;margin:4px 0 20px}
 .faith-social .faith-feed-list{display:flex;flex-direction:column;gap:0}
-.faith-social .faith-photo-slide{border:0;border-bottom:1px solid var(--faith-border);border-radius:0;background:#fff;box-shadow:none;padding:20px 0 24px;margin:0;display:flex;flex-direction:column;gap:12px;animation:none}
+.faith-social .faith-photo-slide{border:0;border-bottom:1px solid var(--faith-border);border-radius:0;background:var(--moa-white);box-shadow:none;padding:20px 0 24px;margin:0;display:flex;flex-direction:column;gap:12px;animation:none}
 .faith-social .faith-photo-slide:first-child{padding-top:0}
 .faith-social .faith-author-row{min-height:48px;gap:11px}
 .faith-social .faith-author-row strong{font-size:14px;font-weight:800}
@@ -28,36 +28,36 @@
 .faith-social .faith-photo-open{height:auto}
 .faith-social .faith-photo-frame img{display:block;width:100%;height:auto;max-height:720px;object-fit:contain}
 .faith-social .faith-photo-slide>.faith-muted{font-size:11px;color:var(--moa-muted);margin:0}
-.faith-social .faith-photo-slide>.faith-outline-button{align-self:flex-start;min-height:36px;font-size:11px;border:1px solid var(--moa-border-soft);background:var(--moa-canvas);color:var(--moa-olive);border-radius:10px;padding:7px 11px}
+.faith-social .faith-photo-slide>.faith-outline-button{align-self:flex-start;min-height:36px;font-size:11px;border:1px solid var(--moa-border-soft);background:var(--moa-canvas);color:var(--moa-primary);border-radius:10px;padding:7px 11px}
 .faith-social .faith-feed-caption{font-size:14px;line-height:1.85;white-space:pre-wrap;margin:0;overflow-wrap:anywhere}
 .faith-social .faith-feed-caption summary{list-style:none;cursor:pointer}
 .faith-social .faith-feed-caption summary::-webkit-details-marker{display:none}
-.faith-social .faith-feed-caption summary strong{display:block;color:var(--moa-olive);font-size:12px;font-weight:600;margin-top:8px}
+.faith-social .faith-feed-caption summary strong{display:block;color:var(--moa-primary);font-size:12px;font-weight:600;margin-top:8px}
 .faith-social details.faith-feed-caption[open] summary span{display:none}
 .faith-social details.faith-feed-caption[open] summary strong{font-size:0}
 .faith-social details.faith-feed-caption[open] summary strong:after{content:'접기';font-size:12px}
 .faith-social .faith-feed-caption p{margin:8px 0 0}
 .faith-social .faith-reaction-row{border:0;gap:18px;padding-top:6px}
 .faith-social .faith-reaction{min-height:44px;color:var(--moa-muted)}
-.faith-social .faith-reaction[aria-pressed=true]{color:var(--moa-clay-mid)}
-.faith-social .faith-bottom-nav{left:50%;transform:translateX(-50%);max-width:680px;width:100%;min-height:72px;background:rgba(255,255,255,.97);border-top:1px solid var(--faith-border);box-shadow:0 -4px 24px rgb(var(--moa-olive-strong-rgb) / 0.024);padding-bottom:env(safe-area-inset-bottom)}
+.faith-social .faith-reaction[aria-pressed=true]{color:var(--moa-accent-mid)}
+.faith-social .faith-bottom-nav{left:50%;transform:translateX(-50%);max-width:680px;width:100%;min-height:72px;background:color-mix(in srgb, var(--moa-white) 97%, transparent);border-top:1px solid var(--faith-border);box-shadow:0 -4px 24px color-mix(in srgb, var(--moa-primary-strong) 2.4%, transparent);padding-bottom:env(safe-area-inset-bottom)}
 .faith-social .faith-bottom-nav button{min-height:62px;color:var(--moa-muted-soft);gap:5px;font-size:10px}
-.faith-social .faith-bottom-nav button[aria-current=page]{color:var(--moa-olive);background:transparent;font-weight:800}
+.faith-social .faith-bottom-nav button[aria-current=page]{color:var(--moa-primary);background:transparent;font-weight:800}
 .faith-social .faith-bottom-nav svg{width:23px;height:23px}
-.faith-social .faith-photo-fab,.faith-social .faith-write-fab{left:auto;right:max(20px,calc((100vw - 640px)/2));bottom:calc(90px + env(safe-area-inset-bottom));background:var(--moa-clay);color:white;border-radius:18px;box-shadow:0 6px 20px rgb(var(--moa-olive-rgb) / 0.200)}
-.faith-social .faith-panel,.faith-social .faith-compose-screen{border:1px solid var(--faith-border);border-radius:20px;background:#fff;box-shadow:none;padding:20px}
+.faith-social .faith-photo-fab,.faith-social .faith-write-fab{left:auto;right:max(20px,calc((100vw - 640px)/2));bottom:calc(90px + env(safe-area-inset-bottom));background:var(--moa-accent);color:var(--moa-white);border-radius:18px;box-shadow:0 6px 20px color-mix(in srgb, var(--moa-primary) 20%, transparent)}
+.faith-social .faith-panel,.faith-social .faith-compose-screen{border:1px solid var(--faith-border);border-radius:20px;background:var(--moa-white);box-shadow:none;padding:20px}
 .faith-social .faith-field input,.faith-social .faith-field textarea,.faith-social .faith-field select{border:1px solid var(--moa-border-soft);border-radius:12px;background:var(--moa-canvas);padding:13px;font:inherit;width:100%;box-sizing:border-box}
 .faith-social textarea{line-height:1.85;min-height:140px}
-.faith-social .faith-prayer-post,.faith-social .faith-question-post{padding:20px 0;border:0;border-bottom:1px solid var(--faith-border);border-radius:0;box-shadow:none;background:white}
+.faith-social .faith-prayer-post,.faith-social .faith-question-post{padding:20px 0;border:0;border-bottom:1px solid var(--faith-border);border-radius:0;box-shadow:none;background:var(--moa-white)}
 .faith-social .faith-tabs,.faith-social .faith-underline-tabs{border-bottom:1px solid var(--faith-border);gap:16px}
-.faith-social button:focus-visible,.faith-social summary:focus-visible,.faith-social select:focus-visible{outline:3px solid var(--moa-olive-soft);outline-offset:3px}
+.faith-social button:focus-visible,.faith-social summary:focus-visible,.faith-social select:focus-visible{outline:3px solid var(--moa-primary-soft);outline-offset:3px}
 @media(max-width:480px){.faith-social .faith-feed-intro{align-items:flex-start;padding:18px;gap:12px}.faith-social .faith-feed-intro h3{font-size:17px}.faith-social .faith-feed-intro .faith-primary{font-size:11px;padding:10px;min-height:42px}.faith-social .faith-title h2{font-size:20px}.faith-social .faith-header{gap:8px}.faith-social .faith-photo-frame{border-radius:12px}.faith-social .faith-panel{padding:16px}}
 @media(prefers-reduced-motion:reduce){.faith-social *{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
 .faith-verse-pair{display:grid;gap:12px;min-width:0}
 .faith-verse-translation{display:grid;gap:4px;color:var(--moa-muted);font-size:.94em;line-height:1.85;overflow-wrap:anywhere}
 .faith-verse-translation small{font-size:9px;letter-spacing:.04em;color:var(--moa-muted-soft)}
-.faith-parallel-notice{padding:10px 12px;background:var(--moa-border-soft);border-radius:10px;font-size:11px;color:var(--moa-clay);line-height:1.8}
+.faith-parallel-notice{padding:10px 12px;background:var(--moa-border-soft);border-radius:10px;font-size:11px;color:var(--moa-accent);line-height:1.8}
 .faith-reading-finish{margin-top:24px;padding-top:18px;border-top:1px solid var(--moa-border-soft);display:grid;gap:10px}
 .faith-reading-finish>span{font-size:11px;text-align:center;color:var(--moa-muted)}
 .faith-reading-finish>.faith-primary{width:100%;justify-content:center;gap:8px;min-height:48px}
@@ -66,7 +66,7 @@
 
 .faith-language-menu [role=menu]{min-width:165px}
 .faith-language-menu [role=menu] button{display:flex;align-items:center;gap:7px}
-.faith-language-menu [role=menuitemcheckbox][aria-checked=true]{background:var(--moa-border-soft);color:var(--moa-olive)}
+.faith-language-menu [role=menuitemcheckbox][aria-checked=true]{background:var(--moa-border-soft);color:var(--moa-primary)}
 
 /* Reading and writing use a quiet text face instead of the compact UI font. */
 .faith-social .faith-verse-list button,.faith-social .faith-selected-quote,.faith-social .faith-detail>section>p,.faith-social .faith-feed-caption,.faith-social .faith-author-posts details>p,.faith-social .faith-compose-screen textarea{

@@ -52,6 +52,7 @@ jobs:
         run: |
           npm run build
           node scripts/test-faith-only-build.mjs
+          node scripts/test-theme-tokens.mjs
           npm test
           npm run test:faith-startup
           node scripts/test-daily-verse.mjs

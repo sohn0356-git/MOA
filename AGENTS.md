@@ -11,3 +11,10 @@
 - For pre-existing board items not listed in the manifest, verify the actual implementation and tests, then add the exact existing title and an implementation evidence note to the manifest before marking implemented. Never infer completion solely from a similar title.
 - Check the Sync App Improvement Requests workflow result and report whether registration/completion succeeded. Do not claim a database update when the workflow failed.
 - No daily Codex scheduler is configured; these instructions apply whenever a routine is actually run.
+
+## Interface theme
+- Define the two brand keys only in src/assets/faith/brand.css (`--moa-key-primary` and `--moa-key-accent`).
+- Interface CSS/TSX must reference theme tokens. Do not copy HEX/RGB values into components or maintain separate RGB variants; derive shades and alpha with color-mix.
+- The build reads that same root palette for pre-JavaScript launch styles, HTML theme metadata and the PWA manifest. Keep those consumers synchronized through build/brandTheme.ts.
+- Scene materials and user-selected avatar colours are separate artwork data, not interface brand keys.
+- Run `node scripts/test-theme-tokens.mjs` when changing interface styles.

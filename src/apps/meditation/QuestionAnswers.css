@@ -1,7 +1,7 @@
 .faith-comments article.faith-ai-answer {
   padding: 14px;
-  border: 1px solid var(--moa-olive-tint);
-  border-left: 3px solid var(--moa-olive);
+  border: 1px solid var(--moa-primary-tint);
+  border-left: 3px solid var(--moa-primary);
   border-radius: 14px;
   background: linear-gradient(135deg, var(--moa-canvas), var(--moa-canvas));
 }
@@ -15,10 +15,10 @@
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border: 1px solid var(--moa-olive-tint);
+  border: 1px solid var(--moa-primary-tint);
   border-radius: 999px;
-  background: var(--moa-olive-tint);
-  color: var(--moa-olive);
+  background: var(--moa-primary-tint);
+  color: var(--moa-primary);
   font-size: 11px;
   font-weight: 800;
   line-height: 1.4;

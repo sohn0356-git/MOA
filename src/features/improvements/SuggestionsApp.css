@@ -6,9 +6,9 @@
   min-height: 40px; border: 1px solid var(--stroke); border-radius: 999px;
   padding: 7px 11px; color: var(--text); background: var(--surface-strong); font: inherit; cursor: pointer;
 }
-.suggestion-summary button[aria-pressed='true'] { background: var(--moa-olive-wash); color: var(--moa-olive); border-color: var(--moa-olive-soft); font-weight: 800; }
+.suggestion-summary button[aria-pressed='true'] { background: var(--moa-primary-wash); color: var(--moa-primary); border-color: var(--moa-primary-soft); font-weight: 800; }
 .suggestion-sort { display: flex; align-items: center; gap: 8px; font-size: 13px; }
-.suggestion-summary button:focus-visible, .suggestion-sort select:focus-visible { outline: 3px solid var(--moa-olive-soft); outline-offset: 2px; }
+.suggestion-summary button:focus-visible, .suggestion-sort select:focus-visible { outline: 3px solid var(--moa-primary-soft); outline-offset: 2px; }
 
 .suggestion-edit-form, .suggestion-edit-form label { display: grid; gap: 8px; }
 .suggestion-edit-form input, .suggestion-edit-form textarea { min-width: 0; width: 100%; padding: 10px; border: 1px solid var(--stroke-strong); border-radius: 10px; font: inherit; }
@@ -18,11 +18,11 @@
 .suggestion-summary button[aria-pressed='true']::after { content: ' ✓'; }
 .suggestion-result-summary { margin: 0; color: var(--text-muted); font-size: 13px; font-weight: 700; }
 
-.suggestion-draft-notice { border: 1px solid var(--moa-olive-tint); background: var(--moa-surface); border-radius: 12px; padding: 12px; }
+.suggestion-draft-notice { border: 1px solid var(--moa-primary-tint); background: var(--moa-surface); border-radius: 12px; padding: 12px; }
 .suggestion-draft-notice p { margin: 0 0 8px; font-size: 13px; }
 .suggestion-draft-notice button { min-height: 40px; margin-right: 8px; padding: 8px 12px; border: 1px solid var(--stroke-strong); border-radius: 10px; background: var(--surface-strong); cursor: pointer; }
 .suggestion-draft-status { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.5; }
 
-.suggestion-comments{margin-top:16px;padding-top:12px;border-top:1px solid var(--moa-border-soft)}.suggestion-comments button{border:1px solid var(--moa-border-soft);background:var(--moa-surface);color:var(--moa-olive);border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}.suggestion-comments button:disabled{opacity:.5;cursor:default}.suggestion-comment-list article{padding:12px 0;border-bottom:1px solid var(--moa-border-soft)}.suggestion-comment-list header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.suggestion-comment-list time{font-size:10px;color:var(--moa-muted-soft)}.suggestion-comment-list p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:13px;margin:8px 0}.suggestion-comments form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}.suggestion-comments textarea{display:block;box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--moa-border);border-radius:11px;padding:10px;font:inherit;font-size:13px;resize:vertical}.suggestion-comments form button{justify-self:end;min-height:40px}@media(max-width:480px){.suggestion-comments form button{width:100%}}
+.suggestion-comments{margin-top:16px;padding-top:12px;border-top:1px solid var(--moa-border-soft)}.suggestion-comments button{border:1px solid var(--moa-border-soft);background:var(--moa-surface);color:var(--moa-primary);border-radius:10px;padding:7px 11px;font:inherit;font-size:12px;cursor:pointer}.suggestion-comments button:disabled{opacity:.5;cursor:default}.suggestion-comment-list article{padding:12px 0;border-bottom:1px solid var(--moa-border-soft)}.suggestion-comment-list header{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px}.suggestion-comment-list time{font-size:10px;color:var(--moa-muted-soft)}.suggestion-comment-list p{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;font-size:13px;margin:8px 0}.suggestion-comments form{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:12px}.suggestion-comments textarea{display:block;box-sizing:border-box;min-width:0;width:100%;border:1px solid var(--moa-border);border-radius:11px;padding:10px;font:inherit;font-size:13px;resize:vertical}.suggestion-comments form button{justify-self:end;min-height:40px}@media(max-width:480px){.suggestion-comments form button{width:100%}}
 
 .suggestion-comments .moa-comment-editor{margin-top:0}
