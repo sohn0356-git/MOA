@@ -1,4 +1,4 @@
-import { Images, FolderHeart, Plus, UserRound, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Images, FolderHeart, Plus, UserRound, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
 import { normalizeFeedGroup, DEFAULT_FEED_GROUP } from './feedGroups'
 import './FaithGallery.css'
@@ -58,8 +58,8 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
       <div ref={sentinelRef} aria-hidden="true" className="faith-feed-sentinel" />
     </div>
     <dialog className="faith-gallery-dialog" ref={dialog} aria-label="나눔 상세" onClose={() => setOpened('')} onClick={event => { if (event.target === event.currentTarget) close() }}>
-      <button type="button" className="faith-gallery-close" aria-label="묵상 닫기" onClick={close}>×</button>
-      {photo && renderDetail(photo, close)}
+      <header className="faith-gallery-dialog-header"><span>묵상 나눔</span><button type="button" className="faith-gallery-close" aria-label="묵상 닫기" onClick={close}><X size={20} aria-hidden="true"/></button></header>
+      <div className="faith-gallery-dialog-body">{photo && renderDetail(photo, close)}</div>
     </dialog>
   </div>
 }

@@ -52,3 +52,24 @@
 .faith-gallery-skeleton>div{aspect-ratio:1;background:linear-gradient(110deg,var(--moa-border-soft) 25%,var(--moa-surface) 45%,var(--moa-border-soft) 65%);background-size:220% 100%;animation:faith-gallery-loading 1.6s ease-in-out infinite}
 @keyframes faith-gallery-loading{to{background-position:-220% 0}}
 @media(prefers-reduced-motion:reduce){.faith-gallery-skeleton>div{animation:none}}
+
+/* A continuous reading surface instead of nested white cards. */
+.faith-gallery-dialog{box-sizing:border-box;width:min(640px,calc(100% - 40px));max-width:none;max-height:calc(100dvh - 48px);margin:auto;padding:0;border:1px solid var(--moa-border);border-radius:24px;background:var(--moa-canvas);color:var(--moa-ink);box-shadow:0 24px 80px rgb(var(--moa-ink-rgb) / .22);overscroll-behavior:contain;scroll-padding-top:76px}
+.faith-gallery-dialog::backdrop{background:rgb(var(--moa-ink-rgb) / .5);backdrop-filter:blur(8px)}
+.faith-gallery-dialog-header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px;padding:10px 20px;border-bottom:1px solid var(--moa-border-soft);background:var(--moa-canvas)}
+.faith-gallery-dialog-header>span{font-size:13px;font-weight:700;letter-spacing:.02em;color:var(--moa-olive)}
+.faith-gallery-dialog .faith-gallery-close{position:static;display:grid;place-items:center;flex-shrink:0;width:40px;height:40px;padding:0;border:1px solid var(--moa-border);border-radius:50%;background:transparent;color:var(--moa-ink-soft);cursor:pointer}
+.faith-gallery-close:focus-visible{outline:2px solid var(--moa-clay);outline-offset:3px}
+.faith-gallery-dialog-body{padding:24px 24px max(28px,env(safe-area-inset-bottom))}
+.faith-social .faith-gallery-dialog .faith-photo-slide{gap:20px;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none}
+.faith-social .faith-gallery-dialog .faith-photo-slide>.faith-muted{margin:0;color:var(--moa-muted)}
+.faith-social .faith-gallery-dialog .faith-photo-frame{margin:0;border:1px solid var(--moa-border-soft);border-radius:14px;background:var(--moa-surface)}
+.faith-social .faith-gallery-dialog .faith-photo-frame img{max-height:65dvh;object-fit:contain}
+.faith-gallery-dialog .faith-feed-caption{margin:0;font-size:15px;line-height:1.95;color:var(--moa-ink);overflow-wrap:anywhere}
+.faith-social .faith-gallery-dialog .faith-reaction-row{padding-block:14px;border-top:1px solid var(--moa-border);border-bottom:1px solid var(--moa-border-soft)}
+@media(max-width:600px){
+ .faith-gallery-dialog{width:100%;height:100dvh;max-height:100dvh;margin:0;border:0;border-radius:0}
+ .faith-gallery-dialog-header{padding:calc(10px + env(safe-area-inset-top)) 20px 10px}
+ .faith-gallery-dialog-body{padding-inline:20px}
+ .faith-social .faith-gallery-dialog .faith-photo-frame{width:calc(100% + 40px);max-width:none;margin-inline:-20px;border-inline:0;border-radius:0}
+}
