@@ -664,7 +664,7 @@ async function loadScriptureBook(language: ScriptureLanguage, book: string) {
     return existingPromise
   }
 
-  const promise = fetch(`${import.meta.env.BASE_URL}scripture/${language}/${slug}.json`, { cache: 'no-cache' })
+  const promise = fetch(`${import.meta.env.BASE_URL}scripture/${language}/${slug}.json`, { cache: 'no-cache',signal:AbortSignal.timeout(10000) })
     .then((response) => response.ok ? response.json() as Promise<ScriptureCache> : null)
     .catch(() => null)
     .then(cache=>{if(!cache)scriptureBookCachePromises.delete(cacheKey);return cache})
@@ -774,7 +774,7 @@ async function fetchFirebasePlan(date: string, language: ScriptureLanguage) {
   const range = normalizeFirebaseRange(value.range)
   const verses = language === 'ko' ? normalizeFirebaseVerses(value.verses) : null
   const translation = typeof value.translation === 'string' ? value.translation : undefined
-  const cachedVerses = range ? await getScriptureVersesFromCache(language, range) : null
+  const cachedVerses = verses?.length ? null : range ? await getScriptureVersesFromCache(language, range) : null
 
   const plan = range && (language==='ko'||cachedVerses?.length) ? planFromFirebaseRange(date, range, verses ?? cachedVerses, language==='ko'?translation:scriptureLanguageOptions.find(o=>o.id===language)?.translation) : null
 

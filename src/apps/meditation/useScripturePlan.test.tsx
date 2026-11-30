@@ -88,3 +88,17 @@ it('recovers a missing passage on focus without a manual refresh',async()=>{
  act(()=>window.dispatchEvent(new Event('online')))
  expect(fetchPlan).toHaveBeenCalledTimes(2)
 })
+
+it('polls missing scripture once a minute while visible and stops after recovery',async()=>{
+ vi.useFakeTimers()
+ const fetchPlan=vi.fn().mockResolvedValueOnce(null).mockResolvedValue(actual)
+ const hook=renderHook(()=>useScripturePlan('2026-12-01','ko',fetchPlan))
+ try{
+  await act(async()=>{})
+  expect(hook.result.current.isFallback).toBe(true)
+  await act(async()=>{await vi.advanceTimersByTimeAsync(60000)})
+  expect(hook.result.current.remotePlan).toEqual(actual)
+  await act(async()=>{await vi.advanceTimersByTimeAsync(120000)})
+  expect(fetchPlan).toHaveBeenCalledTimes(2)
+ }finally{hook.unmount();vi.useRealTimers()}
+})
