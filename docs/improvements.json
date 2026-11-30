@@ -188,9 +188,9 @@
   {
     "id": "daily-scripture-prefetch",
     "title": "오늘 말씀 누락 방지와 날짜별 본문 선저장",
-    "body": "날짜가 바뀐 후 예약 갱신이 늦으면 오늘 본문이 비던 문제를 보완합니다. 해당 날짜의 원본 본문과 날짜를 검증해 오늘·내일·모레를 미리 저장하며 미래 본문을 제공하지 않는 경우 오늘 데이터는 유지합니다. 한국 시간 23:45·23:50·23:55·00:00·00:05·00:10·00:15에 5분 간격으로 예약하며 이후 매시간 17분에도 복구를 시도합니다. GitHub 예약 실행의 지연·누락 가능성은 남습니다.",
+    "body": "날짜가 바뀐 후 예약 갱신이 늦으면 오늘 본문이 비던 문제를 보완합니다. 해당 날짜의 원본 본문과 날짜를 검증해 오늘·내일·모레를 미리 저장하며 미래 본문을 제공하지 않는 경우 오늘 데이터는 유지합니다. 한국 시간 23:45·23:50·23:55·00:00·00:05·00:10·00:15에 5분 간격으로 예약하며 이후 매시간 17분에도 복구를 시도합니다. GitHub 예약 실행의 지연·누락 가능성은 남습니다. 수집 시 날짜별 JSON을 Git에도 저장하며 앱은 SDK 조회 실패·누락 시 공개 REST, 날짜별 배포/Git 원본, 같은 날짜의 기기 저장본으로 복구합니다. 누락 상태에서는 화면 복귀·네트워크 복구 및 화면이 켜져 있는 동안 1분마다 재조회합니다.",
     "status": "implemented",
-    "evidence": "Production inspection found verse/2026/1127 missing while last successful update at 2026-11-26 13:57Z only checked 1126. Updater now resolves reference from each dated page, rejects wrong dates/incomplete verses and prefetches two dates independently. Regression tests verify identity, Korean-first publication, future failures and date progression. Schedule regression verifies all seven KST times across UTC date rollover and hourly recovery. Storage audit confirms Firebase date/range + Korean verse publication and Git-hosted ko/en/ja book caches; this does not migrate the reader to Git-only storage."
+    "evidence": "Production inspection found verse/2026/1127 missing while last successful update at 2026-11-26 13:57Z only checked 1126. Updater now resolves reference from each dated page, rejects wrong dates/incomplete verses and prefetches two dates independently. Regression tests verify identity, Korean-first publication, future failures and date progression. Schedule regression verifies all seven KST times across UTC date rollover and hourly recovery. Storage audit confirms Firebase date/range + Korean verse publication and Git-hosted ko/en/ja book caches; this does not migrate the reader to Git-only storage. 2026-12-01 KST inspection: 1201 missing after last run at 2026-11-30 13:40Z; future dated source not yet published. Re-ran updater and verified 13 verses for 2 Corinthians 6:1–13 in production. Added dated Git snapshots, bounded SDK requests, independently dated fallback/cache validation and foreground retry; 274 tests pass plus updater/source regression and production builds."
   },
   {
     "id": "chapel-entry-fade",
@@ -226,5 +226,12 @@
     "body": "묵상 사진을 누르면 모바일에서는 크림색 전체 화면으로 표시하고, 큰 화면에서는 가운데 읽기 패널로 엽니다. 겹쳐 있던 흰 팝업·카드 바탕을 없애고 사진은 모바일 화면 너비에 맞추며, 본문은 여유 있는 줄 간격과 여백으로 표시합니다. 상단 제목과 닫기 버튼은 스크롤 중에도 유지하고 기존 작성자·댓글·반응 기능을 유지합니다.",
     "status": "implemented",
     "evidence": "Reviewed live board (34 items) and manifest; no duplicate detail-design request. Production build and all three FaithGallery component tests pass. Real production Chromium at 360/768/1440px opens an actual cached gallery photo, verifies cream background and transparent inner article, mobile full viewport / desktop 640px panel, no horizontal overflow, sticky close after long-text scrolling, close button and Escape, and no runtime errors. Screenshots reviewed."
+  },
+  {
+    "id": "daily-scripture-read-repair",
+    "title": "예약 실행 누락 시 앱 요청으로 오늘 본문 자동 복구",
+    "body": "앱이 오늘 본문을 찾지 못하면 Cloud Function이 한국 날짜의 원본을 검증해 Firebase에 저장하고 반환합니다. 예약 시간이 맞지 않아도 첫 조회에서 복구하며 다른 날짜 원본이나 불완전한 본문은 저장하지 않습니다.",
+    "status": "planned",
+    "evidence": "Implemented and locally tested public GET-only, current-Korean-date-only read repair, shared validated parser, cached reads, coalesced concurrent requests and source date rejection. Dedicated deployment workflow is prepared; production activation is pending deployment and real endpoint verification."
   }
 ]

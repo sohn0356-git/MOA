@@ -34,6 +34,7 @@ import { DevotionImage, DevotionImagePicker } from './DevotionImagePicker'
 import { isDevotionImage } from './devotionImage'
 import { deleteSharedDevotion, persistSharedDevotion } from './devotionSharing'
 import { useScripturePlan } from './useScripturePlan'
+import {loadDailyVerse} from './dailyVerseSource'
 const SuggestionsApp = lazy(() => import('../../features/improvements/SuggestionsApp').then(module => ({default: module.SuggestionsApp})))
 import { requestDraftNavigation } from '../../features/improvements/useSuggestionDraft'
 import { aiLoginAccounts } from '../../data/aiAccounts'
@@ -749,8 +750,7 @@ function planFromFirebaseRange(date: string, range: FirebaseVerseRange, remoteVe
 
 async function fetchFirebasePlan(date: string, language: ScriptureLanguage) {
   const [year, month, day] = date.split('-')
-  const snapshot = await get(ref(getRealtimeDb(), `verse/${year}/${month}${day}`))
-  const value = snapshot.val() as FirebaseVerseRange[] | FirebaseVersePayload | null
+  const value = await loadDailyVerse(date,async()=>(await get(ref(getRealtimeDb(), `verse/${year}/${month}${day}`))).val()) as FirebaseVerseRange[] | FirebaseVersePayload | null
 
   if (!value) {
     return null

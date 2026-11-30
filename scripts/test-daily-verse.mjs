@@ -3,7 +3,8 @@ import {readFile} from 'node:fs/promises'
 import {resolve} from 'node:path'
 import vm from 'node:vm'
 
-const source = (await readFile(new URL('../functions/scripts/update-daily-verse.mjs', import.meta.url), 'utf8'))
+const parser=(await readFile(new URL('../functions/src/dailyScriptureSource.mjs',import.meta.url),'utf8')).replace(/^export .*$/gm,'')
+const source = parser+'\n'+(await readFile(new URL('../functions/scripts/update-daily-verse.mjs', import.meta.url), 'utf8'))
   .replace(/^import .*$/gm, '').replace(/main\(\)\.catch\([\s\S]*$/, '')
 function harness({englishFails = false, koreanFails = false} = {}) {
   const events = [], writes = [], warnings = [], caches = []
@@ -42,7 +43,7 @@ function harness({englishFails = false, koreanFails = false} = {}) {
   assert.equal(h.writes[0].payload.date, '2026-10-24')
   assert.equal(h.writes[0].payload.verses.length, 2)
   assert.equal(h.warnings.length, 0)
-  assert.equal(h.caches.length, 3, 'all language caches are saved')
+  assert.equal(h.caches.length, 4, 'language caches and dated fallback are saved')
 }
 {
   const h = harness({englishFails: true})

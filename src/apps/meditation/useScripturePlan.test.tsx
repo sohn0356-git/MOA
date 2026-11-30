@@ -77,3 +77,14 @@ it('loads no secondary data while disabled and masks a late response after disab
  view.rerender({enabled:false});await act(async()=>{finish(actual)})
  expect(view.result.current.remotePlan).toBeNull();expect(view.result.current.error).toBe('')
 })
+
+it('recovers a missing passage on focus without a manual refresh',async()=>{
+ const fetchPlan=vi.fn().mockResolvedValueOnce(null).mockResolvedValue(actual)
+ const {result}=renderHook(()=>useScripturePlan('2026-12-01','ko',fetchPlan))
+ await waitFor(()=>expect(result.current.isFallback).toBe(true))
+ act(()=>window.dispatchEvent(new Event('focus')))
+ await waitFor(()=>expect(result.current.remotePlan).toEqual(actual))
+ expect(fetchPlan).toHaveBeenCalledTimes(2)
+ act(()=>window.dispatchEvent(new Event('online')))
+ expect(fetchPlan).toHaveBeenCalledTimes(2)
+})

@@ -396,3 +396,4 @@ export const seedPublicCatalog = onCall(async (request) => {
 })
 
 export {faithPushKey,configureFaithReminder,faithCommentNotice,faithLikeNotice,faithIntercessionNotice,faithDailyReminders,faithImageNotice} from './faithNotifications.js'
+export {faithDailyScripture} from './dailyScripture.js'

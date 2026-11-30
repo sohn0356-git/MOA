@@ -27,5 +27,12 @@ export function useScripturePlan<T, L extends string>(
   const isLoading = enabled && (!isCurrent || state.loading)
   const remotePlan = isCurrent ? state.plan : null
   const retry = useCallback(() => setAttempt(value => value + 1), [])
+  useEffect(()=>{
+    if(!enabled||!isCurrent||isLoading||remotePlan)return
+    const refresh=()=>{if(document.visibilityState!=='hidden')retry()}
+    const timer=window.setInterval(refresh,60000)
+    window.addEventListener('focus',refresh);window.addEventListener('online',refresh);document.addEventListener('visibilitychange',refresh)
+    return()=>{clearInterval(timer);window.removeEventListener('focus',refresh);window.removeEventListener('online',refresh);document.removeEventListener('visibilitychange',refresh)}
+  },[enabled,isCurrent,isLoading,remotePlan,retry])
   return { remotePlan, isLoading, error: isCurrent ? state.error : '', isFallback: enabled && !isLoading && !remotePlan, retry }
 }

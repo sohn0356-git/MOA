@@ -1,0 +1,41 @@
+name: Deploy Daily Scripture Repair
+on:
+  push:
+    branches: [main]
+    paths:
+      - functions/src/dailyScripture.ts
+      - functions/src/dailyScriptureSource.mjs
+      - functions/tsconfig.json
+      - .github/workflows/deploy-daily-scripture.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: daily-scripture-repair
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: github-pages
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: functions/package-lock.json
+      - run: npm ci --no-audit --no-fund
+        working-directory: functions
+      - run: npm --prefix functions run build
+      - run: node scripts/test-daily-verse.mjs
+      - run: node scripts/test-daily-scripture-repair.mjs
+      - name: Deploy on-demand scripture repair
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: |
+          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/scripture-service-account.json"
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/scripture-service-account.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          npx --yes firebase-tools@latest deploy --project "$FIREBASE_PROJECT_ID" --only functions:faithDailyScripture --non-interactive

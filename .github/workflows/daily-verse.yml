@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/daily-verse.yml'
       - 'functions/scripts/update-daily-verse.mjs'
+      - 'functions/src/dailyScriptureSource.mjs'
       - 'scripts/test-daily-verse.mjs'
   schedule:
     # GitHub's minimum scheduled interval is 5 minutes (execution may be delayed).
