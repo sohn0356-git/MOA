@@ -49,3 +49,15 @@ it('never describes a pending or failed request as an empty gallery',()=>{
  view.rerender(<FaithGallery {...props}/> )
  expect(screen.getByText(/아직 공개 글이 없어요/)).toBeInTheDocument()
 })
+
+it('renders one quiet English date per day and filters before grouping',()=>{
+ const dated=[{...photos[0],selectedDate:'2026-12-01'},{...photos[1],selectedDate:'2026-12-01'},{...photos[0],id:'older',selectedDate:'2026-11-30'}]
+ const props={photos:dated,groups:[],selectedGroup:'',onSelectGroup:()=>{},onAddGroup:()=>{},header:null,renderDetail:()=>null,limit:3,sentinelRef:null}
+ const view=render(<FaithGallery {...props}/>)
+ expect(screen.getAllByText('DEC 01 · TUE')).toHaveLength(1)
+ expect(screen.getByText('NOV 30 · MON')).toBeInTheDocument()
+ expect(screen.queryByText(/TODAY|YESTERDAY|DECEMBER/)).toBeNull()
+ view.rerender(<FaithGallery {...props} selectedGroup="기도"/> )
+ expect(screen.getByText('DEC 01 · TUE')).toBeInTheDocument()
+ expect(screen.queryByText('NOV 30 · MON')).toBeNull()
+})

@@ -24,6 +24,7 @@ import { deleteObject, getDownloadURL, ref as storageRef, uploadBytesResumable, 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link2, Save } from 'lucide-react'
 import { FaithGallery } from './FaithGallery'
+import {groupGalleryDates} from './galleryDates'
 import {readPublicFeedCache,writePublicFeedCache} from './publicFeedCache'
 import { useDevotionDraft, type DevotionDraft } from './useDevotionDraft'
 import { normalizeFeedGroup, DEFAULT_FEED_GROUP } from './feedGroups'
@@ -1436,7 +1437,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const standaloneProfilePhotos=crossPhotos.filter(photo=>!photo.sourceEntryId||!entries.some(entry=>entry.id===photo.sourceEntryId))
   const ownFeedPhotos = useMemo(() => buildPersonalFeed([...publicCrossPhotos, ...crossPhotos], entries, currentUser?.uid), [publicCrossPhotos, crossPhotos, entries, currentUser?.uid])
   const galleryPhotos: CrossPhoto[] = feedScope === 'mine' ? ownFeedPhotos : publicCrossPhotos
-  const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...galleryPhotos.filter(p=>!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup).slice(0,visibleFeedCount)],currentUser?.uid||'')
+  const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount])
+  const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...visibleGalleryPhotos],currentUser?.uid||'')
   const publicGroupNames = [...new Set([...savedGroups.map(normalizeFeedGroup), ...publicCrossPhotos.map(photo => normalizeFeedGroup(photo.groupName))])]
   const selectedProfilePhoto = crossPhotos.find((photo) => photo.id === selectedProfilePhotoId) ?? null
   const selectedFeedPhoto = publicCrossPhotos.find((photo) => (photo.publicId ?? photo.id) === selectedFeedPhotoId) ?? null

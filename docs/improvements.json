@@ -233,5 +233,12 @@
     "body": "앱이 오늘 본문을 찾지 못하면 Cloud Function이 한국 날짜의 원본을 검증해 Firebase에 저장하고 반환합니다. 예약 시간이 맞지 않아도 첫 조회에서 복구하며 다른 날짜 원본이나 불완전한 본문은 저장하지 않습니다.",
     "status": "planned",
     "evidence": "Implementation and local handler tests pass: current KST date only, cached GET, missing-day source validation/write, concurrent coalescing, CORS, wrong-date/method rejection. Production deploy run 46533988527 failed: Cloud Build and Artifact Registry APIs are disabled and deploy identity lacks service-enabling permission. Endpoint remains unverified/not deployed; item must remain planned. See docs/daily-scripture-recovery.md."
+  },
+  {
+    "id": "faith-gallery-day-dividers",
+    "title": "묵상 앨범에 작고 은은한 영문 날짜 구분선 적용",
+    "body": "승인된 수정 A안처럼 DEC 01 · TUE 형식의 작은 날짜와 얇은 구분선만 표시합니다. 월·달력 제목 및 TODAY/YESTERDAY 표시는 넣지 않습니다. 날짜 글씨는 10px, 구분 영역은 24px, 사진 간격은 1px로 하고 모바일 앨범 좌우 여백을 10px로 줄입니다. 묵상 지정 날짜를 우선하며 없으면 등록 시각의 한국 날짜로 묶고 최신 날짜부터 표시합니다. 기존 그룹 필터, 내 글, 작성자 아바타와 상세 열기를 유지합니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live board (36 items) and manifest: no duplicate album-date request. User approved the compact revised A mockup before implementation. All 278 tests pass, including KST midnight fallback, selected-date priority, invalid/undated records, cross-month/year sorting, pagination and one header per filtered day. Production build and theme-token policy pass. Actual Chromium at 360/768/1440px verifies 10px labels, 24px date strips, two columns with 1px gutters, no month/relative-date badges, no overflow, filtering and detail open/close. Mobile screenshot reviewed. Avatar subscriptions follow the displayed date-sorted photos."
   }
 ]

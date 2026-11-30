@@ -1,9 +1,10 @@
 import { Images, FolderHeart, Plus, UserRound, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type ReactNode, type Ref } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { normalizeFeedGroup, DEFAULT_FEED_GROUP } from './feedGroups'
 import './FaithGallery.css'
+import {groupGalleryDates,galleryDateLabel} from './galleryDates'
 
-type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string }
+type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string; selectedDate?:string;createdAt?:string }
 export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry }: {
   loading?:boolean;error?:string;onRetry?:()=>void;
   renderAuthor?:(photo:T)=>ReactNode; photos: T[]; groups: string[]; selectedGroup: string; onSelectGroup: (group: string) => void
@@ -17,7 +18,9 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
   const [name, setName] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const photo = photos.find(item => (item.publicId || item.id) === opened)
-  const filtered = photos.filter(item => !selectedGroup || normalizeFeedGroup(item.groupName) === selectedGroup)
+  const filtered = useMemo(()=>photos.filter(item => !selectedGroup || normalizeFeedGroup(item.groupName) === selectedGroup),[photos,selectedGroup])
+  const dateGroups=useMemo(()=>groupGalleryDates(filtered,limit),[filtered,limit])
+  const visiblePhotos=useMemo(()=>dateGroups.flatMap(group=>group.photos),[dateGroups])
   const allGroups = [...new Set([DEFAULT_FEED_GROUP, ...groups.map(normalizeFeedGroup), ...photos.map(item => normalizeFeedGroup(item.groupName))])]
   const close = () => { dialog.current?.close(); setOpened('') }
   useEffect(() => {
@@ -47,12 +50,17 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
       </form>}
       {error&&<p role="alert" className="faith-gallery-empty">{error} <button type="button" onClick={onRetry}>다시 불러오기</button></p>}
       {loading&&!filtered.length&&<div role="status" aria-label="피드를 불러오는 중" className="faith-gallery-grid faith-gallery-skeleton">{Array.from({length:6},(_,index)=><div key={index} aria-hidden="true"/>)}</div>}
-      <div className="faith-gallery-grid">
-        {filtered.slice(0, limit).map(item => <div className="faith-gallery-item" key={item.publicId || item.id}><button type="button" className="faith-gallery-tile" key={item.publicId || item.id}
+      <div className="faith-gallery-days">
+        {dateGroups.map(group=><section className="faith-gallery-day" key={group.date||'undated'}>
+          {group.date&&<h3 className="faith-gallery-date"><time dateTime={group.date}>{galleryDateLabel(group.date)}</time></h3>}
+          <div className="faith-gallery-grid">
+        {group.photos.map(item => <div className="faith-gallery-item" key={item.publicId || item.id}><button type="button" className="faith-gallery-tile" key={item.publicId || item.id}
           aria-label={(item.authorName || '이웃') + '의 묵상 보기: ' + item.caption.slice(0, 60)} onClick={() => setOpened(item.publicId || item.id)}>
-          <div className="faith-gallery-art">{item.imageUrl ? <img src={item.imageUrl} alt="" loading={filtered.indexOf(item)<4?'eager':'lazy'} decoding="async" /> : <div className="faith-gallery-placeholder"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M44 10h12v34h28v12H56v54H44V56H16V44h28z" fill="currentColor" /></svg></div>}
+          <div className="faith-gallery-art">{item.imageUrl ? <img src={item.imageUrl} alt="" loading={visiblePhotos.indexOf(item)<4?'eager':'lazy'} decoding="async" /> : <div className="faith-gallery-placeholder"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M44 10h12v34h28v12H56v54H44V56H16V44h28z" fill="currentColor" /></svg></div>}
 </div>
         </button>{renderAuthor?.(item)}</div>)}
+          </div>
+        </section>)}
       </div>
       {!loading && !error && !filtered.length && <p className="faith-gallery-empty">{view === 'mine' ? '아직 내 글이 없어요. 내 공개 글과 나만 보기 묵상을 이곳에서 모아볼 수 있어요.' : '아직 공개 글이 없어요. 글을 올릴 때 공개 그룹을 지정해보세요.'}</p>}
       <div ref={sentinelRef} aria-hidden="true" className="faith-feed-sentinel" />
