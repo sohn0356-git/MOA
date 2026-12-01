@@ -1,3 +1,4 @@
+import {ApplicationDiary} from './ApplicationDiary'
 import {buildGroupGallery} from './groupGallery'
 import {useGroupFeed} from './useGroupFeed'
 import {SharedDevotionCaption,sharedReadingDate} from './SharedDevotionCaption'
@@ -391,7 +392,7 @@ const scriptureBookSlugs: Record<string, string> = {
 
 const tabs: Array<{ id: FaithTab; icon: FaithIconName; label: string }> = [
   { id: 'feed', icon: 'home', label: '피드' },
-  { id: 'devotion', icon: 'scripture', label: '묵상·기도' },
+  { id: 'devotion', icon: 'scripture', label: '묵상' },
   { id: 'church', icon: 'brand-mark', label: '예배당' },
   { id: 'qna', icon: 'question', label: '질문' },
   { id: 'profile', icon: 'user', label: '내 기록' },
@@ -1259,6 +1260,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [isDevotionImagePreparing, setIsDevotionImagePreparing] = useState(false)
   const [apply, setApply] = useState('')
   const [prayerText, setPrayerText] = useState('')
+  const [legacyPrayerOpen,setLegacyPrayerOpen]=useState(false)
   const [audience, setAudience] = useState<Audience>('public')
   const [bookmarked, setBookmarked] = useState(false)
   const [entries, setEntries] = useState<MeditationEntry[]>(loadLocalEntries)
@@ -1815,6 +1817,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     if (tab === 'feed') {
       setFeedView('list')
     } else if (tab === 'prayer') {
+      setLegacyPrayerOpen(false)
       setPrayerView('list')
     } else if (tab === 'qna') {
       setQnaView('list')
@@ -2434,6 +2437,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   }
 
   function startPrayerEdit(request: PrayerRequest) {
+    setLegacyPrayerOpen(true);setSelectedPrayerId(request.id);setActiveTab('prayer')
     if (request.authorUid !== currentUser?.uid) return
     setEditingPrayerId(request.id)
     setPrayerTitle(request.title)
@@ -2670,8 +2674,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
   function renderHeaderTitle() {
     if (activeTab === 'church') return '예배당'
-    if (activeTab === 'devotion') return '묵상·기도'
-    if (activeTab === 'prayer') return '기도'
+    if (activeTab === 'devotion') return '묵상'
+    if (activeTab === 'prayer') return '적용일기'
     if (activeTab === 'qna') return '질문'
     return '내 기록'
   }
@@ -2931,10 +2935,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
         {activeTab === 'church' ? <Suspense fallback={<p role="status" className="faith-helper">예배당을 준비하고 있어요.</p>}><SanctuaryTab chapelNotifications={notificationPreferences.loaded&&notificationPreferences.values.chapel} member={churchMember} authBusy={churchAuthBusy} onSignIn={onChurchSignIn}
           scripture={{reference:plan.reference,text:plan.verses[0]?.text || ''}}
-          onRead={() => handleTabChange('devotion')} onPrayer={() => { if(!requestDraftNavigation()) return; setActiveTab('prayer'); setPrayerView('write') }} /></Suspense> : null}
-        {(activeTab === 'devotion' || activeTab === 'prayer') ? <nav className="faith-spiritual-switch" aria-label="묵상과 기도">
+          onRead={() => handleTabChange('devotion')} /></Suspense> : null}
+        {(activeTab === 'devotion' || activeTab === 'prayer') ? <nav className="faith-spiritual-switch" aria-label="묵상과 적용일기">
           <button type="button" aria-pressed={activeTab === 'devotion'} onClick={() => handleTabChange('devotion')}><Icon name="scripture"/>묵상</button>
-          <button type="button" aria-pressed={activeTab === 'prayer'} onClick={() => handleTabChange('prayer')}><Icon name="prayer"/>기도</button>
+          <button type="button" aria-pressed={activeTab === 'prayer'} onClick={() => handleTabChange('prayer')}><Icon name="edit"/>적용일기</button>
         </nav> : null}
 
         {activeTab === 'devotion' ? (
@@ -3131,7 +3135,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
           </section>
         ) : null}
 
-        {activeTab === 'prayer' ? (
+        {activeTab==='prayer'&&!legacyPrayerOpen?<ApplicationDiary key={currentUser?.uid||'guest'} uid={currentUser?.uid||''} today={todayKey}/>:null}
+        {activeTab === 'prayer' && legacyPrayerOpen ? (
           <section className="faith-stack">
             {prayerView === 'detail' && selectedPrayer ? (
               <article className="faith-detail">

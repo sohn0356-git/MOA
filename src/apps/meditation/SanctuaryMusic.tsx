@@ -2,7 +2,7 @@ import {useEffect,useRef,useState} from 'react'
 import {Play,Square} from 'lucide-react'
 import {SANCTUARY_CCM_URL} from './sanctuaryAudio'
 export function SanctuaryMusic({source=SANCTUARY_CCM_URL}:{source?:string}){
- const audio=useRef<HTMLAudioElement>(null),mounted=useRef(false),request=useRef(0),volume=useRef(20)
+ const audio=useRef<HTMLAudioElement>(null),mounted=useRef(false),request=useRef(0),volume=useRef(30)
  const [playing,setPlaying]=useState(false),[status,setStatus]=useState('찬양을 준비하고 있어요.'),[failed,setFailed]=useState(false)
  async function play(node:HTMLAudioElement){
   const id=++request.current

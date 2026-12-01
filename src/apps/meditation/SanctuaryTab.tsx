@@ -10,7 +10,7 @@ import {useSanctuaryCommunity} from './useSanctuaryCommunity'
 import {useChapelEntrance} from './useChapelEntrance'
 import {SanctuaryMusic} from './SanctuaryMusic'
 import {SanctuaryCommunityPanel} from './SanctuaryCommunityPanel'
-type Props = { chapelNotifications?:boolean; member:SanctuaryMember|null; authBusy?:boolean; onSignIn?:()=>Promise<unknown>; onRead:()=>void; onPrayer:()=>void; scripture:{reference:string;text:string} }
+type Props = { chapelNotifications?:boolean; member:SanctuaryMember|null; authBusy?:boolean; onSignIn?:()=>Promise<unknown>; onRead:()=>void; scripture:{reference:string;text:string} }
 export function SanctuaryTab(props: Props) {
  const [signing,setSigning]=useState(false),[error,setError]=useState('')
  if(props.authBusy && !props.member) return <section className="sanctuary sanctuary-session-restore" role="status"><LockKeyhole size={24}/><h3>로그인 상태를 복원하고 있습니다</h3><p>저장된 계정을 확인하는 동안 잠시만 기다려주세요.</p></section>
@@ -31,7 +31,7 @@ export function SanctuaryTab(props: Props) {
   </div>
  </section>
 }
-function SanctuaryExperience({member,onRead,onPrayer,scripture,chapelNotifications=true}:Props & {member:SanctuaryMember}) {
+function SanctuaryExperience({member,onRead,scripture,chapelNotifications=true}:Props & {member:SanctuaryMember}) {
  const {entranceRef,entered,entering,enter,leave}=useChapelEntrance()
  const room=useSanctuaryCommunity(member,entered,chapelNotifications)
  const [boardOpen,setBoardOpen]=useState(false)
@@ -88,7 +88,7 @@ function SanctuaryExperience({member,onRead,onPrayer,scripture,chapelNotificatio
   <section className="sanctuary-timer-card sanctuary-compact-timer" aria-label="고요한 기도 시간"><div className="sanctuary-timer-line"><div><small>고요한 기도</small><strong role="timer" aria-label="기도 남은 시간">{clock}</strong></div><div className="sanctuary-timer-actions"><button type="button" className="sanctuary-primary" onClick={toggleTimer}>{running?<Pause size={14}/>:<Play size={14}/>} {running?'잠시 멈춤':'기도 시작'}</button><button type="button" className="sanctuary-reset" aria-label="기도 타이머 초기화" onClick={()=>{deadline.current=null;finished.current=false;setRunning(false);setRemaining(minutes*60);setNotice('')}}><RotateCcw size={15}/></button></div></div>
    <div className="sanctuary-duration" role="group" aria-label="기도 시간 선택">{[5,10,20].map(value=><button key={value} type="button" disabled={running} aria-pressed={minutes===value} onClick={()=>{setMinutes(value);setRemaining(value*60);finished.current=false;setNotice('')}}>{value}분</button>)}</div>
   </section>
-  <details className="sanctuary-private-note"><summary><BookOpen size={15}/>나의 기도 메모<small>이 기기에만 보관</small></summary><div className="sanctuary-note-card"><textarea aria-label="예배당 개인 기도 메모" value={record.note} maxLength={4000} rows={3} placeholder="오늘, 제 마음은…" onChange={event=>save({note:event.target.value})}/><div className="sanctuary-note-footer"><span role="status">{savedAt?'자동 저장됨':''}</span></div><button className="sanctuary-prayer-link" type="button" onClick={onPrayer}>함께 나눌 기도 작성하기<ArrowUpRight size={13}/></button></div></details>
+  <details className="sanctuary-private-note"><summary><BookOpen size={15}/>나의 기도 메모<small>이 기기에만 보관</small></summary><div className="sanctuary-note-card"><textarea aria-label="예배당 개인 기도 메모" value={record.note} maxLength={4000} rows={3} placeholder="오늘, 제 마음은…" onChange={event=>save({note:event.target.value})}/><div className="sanctuary-note-footer"><span role="status">{savedAt?'자동 저장됨':''}</span></div><button className="sanctuary-prayer-link" type="button" onClick={()=>setBoardOpen(true)}>중보기도함 열기<ArrowUpRight size={13}/></button></div></details>
   {notice&&<p className="sanctuary-notice" role="status">{notice}</p>}
   {error&&<p className="sanctuary-error" role="alert">{error}</p>}
   <footer className="sanctuary-footer"><small>MOA · 이 기기에서 마친 기도 {record.sessions}회</small></footer>

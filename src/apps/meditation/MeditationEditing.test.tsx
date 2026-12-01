@@ -54,7 +54,7 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); vi.useRealTimers() })
 async function openEdit() {
   render(<MeditationApp activityId="ai03"/>)
-  fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상·기도' }))
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상' }))
   fireEvent.click(screen.getByRole('tab', { name: '내 묵상' }))
   fireEvent.click(await screen.findByText('수정 전 묵상'))
   fireEvent.click(screen.getByRole('button', { name: '묵상 수정' }))
@@ -118,7 +118,7 @@ describe('real devotion editing and activity authorship', () => {
   it('uses the selected AI activity name for a new entry without changing the authenticated owner', async () => {
     state.entries = {}
     render(<MeditationApp activityId="ai03"/>)
-    fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상·기도' }))
+    fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상' }))
     fireEvent.click(screen.getByRole('button', { name: '묵상 쓰기' }))
     fireEvent.change(screen.getByRole('textbox', { name: /묵상 메모/ }), { target: { value: 'AI 03으로 쓴 묵상' } })
     fireEvent.change(screen.getByRole('combobox',{name:'묵상 공개 범위'}),{target:{value:'private'}})
@@ -135,7 +135,7 @@ describe('real devotion editing and activity authorship', () => {
 it('selects an AI author inside the composer and blocks posting during authentication', async () => {
   const selectActivity = vi.fn().mockResolvedValue(undefined)
   render(<MeditationApp activityId="ai01" activityBusy onActivityChange={selectActivity}/>)
-  fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상·기도' }))
+  fireEvent.click(within(screen.getByRole('navigation', { name: 'MOA' })).getByRole('button', { name: '묵상' }))
   fireEvent.click(screen.getByRole('button', { name: '묵상 쓰기' }))
   fireEvent.change(screen.getByRole('textbox', { name: /묵상 메모/ }), { target: { value: '보존할 초안' } })
   expect(screen.queryByRole('combobox', { name: '새 묵상 작성자' })).toBeNull()
@@ -196,13 +196,14 @@ it('combines devotion and prayer under one bottom tab and places the gated sanct
  const nav=screen.getByRole('navigation',{name:'MOA'})
  expect(within(nav).getByRole('button',{name:'예배당'})).toHaveAttribute('aria-current','page')
  expect(screen.getByRole('heading',{name:'로그인하고 들어오세요'})).toBeInTheDocument()
- expect(within(nav).getAllByRole('button').map(button=>button.textContent)).toEqual(['피드','묵상·기도','예배당','질문','내 기록'])
- fireEvent.click(within(nav).getByRole('button',{name:'묵상·기도'}))
- fireEvent.click(within(screen.getByRole('navigation',{name:'묵상과 기도'})).getByRole('button',{name:'기도'}))
- expect(screen.getByRole('tab',{name:'함께 기도'})).toBeInTheDocument()
- expect(within(nav).getByRole('button',{name:'묵상·기도'})).toHaveAttribute('aria-current','page')
- fireEvent.click(screen.getByRole('button',{name:'기도 작성'}))
- expect(screen.getByRole('heading',{name:'기도제목 작성'})).toBeInTheDocument()
+ expect(within(nav).getAllByRole('button').map(button=>button.textContent)).toEqual(['피드','묵상','예배당','질문','내 기록'])
+ fireEvent.click(within(nav).getByRole('button',{name:'묵상'}))
+ fireEvent.click(within(screen.getByRole('navigation',{name:'묵상과 적용일기'})).getByRole('button',{name:'적용일기'}))
+ expect(screen.getByRole('region',{name:'적용일기'})).toBeInTheDocument()
+ expect(screen.queryByRole('tab',{name:'함께 기도'})).toBeNull()
+ expect(within(nav).getByRole('button',{name:'묵상'})).toHaveAttribute('aria-current','page')
+ fireEvent.click(screen.getByRole('button',{name:'일기 쓰기'}))
+ expect(screen.getByRole('textbox',{name:'적용일기 내용'})).toBeInTheDocument()
  fireEvent.click(within(nav).getByRole('button',{name:'예배당'}))
  // An AI activity UID already exists in this test; it does not bypass primary account login.
  expect(screen.getByRole('heading',{name:'로그인하고 들어오세요'})).toBeInTheDocument()
@@ -257,7 +258,7 @@ it('replaces profile photo editing with the primary-account chapel avatar editor
 
 it('pairs verses in two languages and opens writing from the end with both texts',async()=>{
  render(<MeditationApp/>)
- fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+ fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
  expect(screen.queryByRole('button',{name:'대조 읽기'})).toBeNull()
  expect(screen.getByRole('button',{name:'말씀 언어 선택'})).toHaveTextContent('한글 + 영어')
  expect(document.querySelector('.faith-verse-translation')).toHaveTextContent('Love one another')
@@ -276,13 +277,13 @@ it('pairs verses in two languages and opens writing from the end with both texts
 })
 it.each(['missing','mismatched'])('does not present a %s translation as the matching second language',kind=>{
  state.parallelMissing=kind==='missing';state.parallelMismatch=kind==='mismatched'
- render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+ render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
  expect(document.querySelector('.faith-verse-translation')).toBeNull()
  expect(screen.getByText(/같은 날짜·범위 본문을/)).toBeInTheDocument()
  expect(screen.getByRole('button',{name:'English 본문 다시 불러오기'})).toBeInTheDocument()
 })
 it('remembers multiple selected languages and never permits an empty selection',()=>{
- const view=render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+ const view=render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
  fireEvent.click(screen.getByRole('button',{name:'말씀 언어 선택'}))
  expect(screen.getByRole('menuitemcheckbox',{name:/한국어/})).toHaveAttribute('aria-checked','true')
  expect(screen.getByRole('menuitemcheckbox',{name:/English/})).toHaveAttribute('aria-checked','true')
@@ -290,7 +291,7 @@ it('remembers multiple selected languages and never permits an empty selection',
  expect(document.querySelectorAll('.faith-verse-translation')).toHaveLength(2)
  expect(document.querySelector('[lang=ja]')).toHaveTextContent('互いに愛し合いなさい')
  fireEvent.click(screen.getByRole('menuitemcheckbox',{name:/English/}))
- view.unmount();render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+ view.unmount();render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
  expect(screen.getByRole('button',{name:'말씀 언어 선택'})).toHaveTextContent('한글 + 일본어')
  fireEvent.click(screen.getByRole('button',{name:'말씀 언어 선택'}));fireEvent.click(screen.getByRole('menuitemcheckbox',{name:/한국어/}))
  expect(screen.getByRole('menuitemcheckbox',{name:/日本語/})).toBeDisabled()
@@ -310,7 +311,7 @@ it('reports the first actual scripture and entry/feed snapshots for the active c
 
 it('uses Korean and English by default even when the old comparison preference was off',()=>{
  localStorage.setItem('moa.faith.scripture-reading.v1',JSON.stringify({primary:'ja',parallel:false}))
- render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+ render(<MeditationApp/>);fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
  expect(screen.getByRole('button',{name:'말씀 언어 선택'})).toHaveTextContent('한글 + 영어')
  expect(document.querySelector('.faith-verse-translation')).toHaveTextContent('Love one another')
 })
@@ -321,7 +322,7 @@ it('keeps separate verse paragraphs when selecting only Korean',()=>{
  try{
   localStorage.setItem('moa.faith.scripture-reading.v2',JSON.stringify(['ko']))
   render(<MeditationApp/>)
-  fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상·기도'}))
+  fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'묵상'}))
   fireEvent.click(screen.getByRole('button',{name:'말씀 언어 선택'}))
   const english=screen.getByRole('menuitemcheckbox',{name:/English/})
   if(english.getAttribute('aria-checked')==='true')fireEvent.click(english)

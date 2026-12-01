@@ -262,5 +262,12 @@
     "body": "공유 묵상의 말씀 부분을 누르면 작은 책 아이콘이 나타나고, 아이콘을 누르면 해당 글에 지정된 날짜의 본문을 묵상·기도 탭에서 읽고 묵상할 수 있습니다. 묵상·기도문은 선택 영역에서 제외하고 날짜가 없거나 잘못된 글에는 이동 버튼을 표시하지 않습니다.",
     "status": "implemented",
     "evidence": "Reviewed live board (39 items) and manifest without a duplicate. Eight focused component/gallery tests pass: two-step selection/action, toggle, scripture/body separation, legacy bilingual-prefix cleanup, scripture-only and no-scripture posts, missing destination and invalid dates. Production build, theme-token policy and diff checks pass. Navigation guards draft changes before closing the gallery, opens devotion/read for the source selectedDate and clears prior verse selection without copying another author’s meditation."
+  },
+  {
+    "id": "faith-application-diary",
+    "title": "묵상 탭의 기도를 날짜별 적용일기로 변경",
+    "body": "하단 묵상·기도를 묵상으로 바꾸고 내부 기도 탭을 적용일기로 바꿉니다. 날짜와 내용을 입력해 나만의 일기를 작성하고 수정·삭제할 수 있습니다. 계정에 저장되어 새로고침 후에도 유지되며 기존 기도 기록은 보존합니다. 예배당 기도 메모의 버튼은 중보기도함을 열며 예배당 음악 기본 볼륨은 20%에서 30%로 높입니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live board (40 items) and manifest without a duplicate diary request. All 302 tests pass, followed by the diary tests including a new midnight-preservation check. Production build and theme-token policy pass. Real mobile Chromium against RTDB emulator verifies renamed navigation, date/body creation, owner-only records, reload persistence, edit/delete and no horizontal overflow; screenshot reviewed. Existing owner-only database rules explicitly deny other users and guests read/write at applicationDiary. Music test verifies volume 0.3, looping and playback controls. Failed saves preserve the text; account changes reset the editor. No database-rule changes needed."
   }
 ]
