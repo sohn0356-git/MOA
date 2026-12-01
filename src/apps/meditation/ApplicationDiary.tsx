@@ -24,3 +24,9 @@ export function ApplicationDiary({uid,today}:{uid:string;today:string}){
   </>}{error&&<p role="alert">{error}</p>}
  </section>
 }
+
+export function useApplicationDiaryCount(uid:string,enabled:boolean){
+ const [state,setState]=useState({uid,count:0})
+ useEffect(()=>{if(!uid||!enabled)return;let alive=true;const off=onValue(ref(getFaithDb(),'users/'+uid+'/applicationDiary'),snapshot=>{if(alive)setState({uid,count:Object.keys(snapshot.val()||{}).length})},()=>{if(alive)setState({uid,count:0})});return()=>{alive=false;off()}},[uid,enabled])
+ return state.uid===uid?state.count:0
+}

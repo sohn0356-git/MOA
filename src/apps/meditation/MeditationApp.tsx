@@ -1,4 +1,4 @@
-import {ApplicationDiary} from './ApplicationDiary'
+import {ApplicationDiary,useApplicationDiaryCount} from './ApplicationDiary'
 import {buildGroupGallery} from './groupGallery'
 import {useGroupFeed} from './useGroupFeed'
 import {SharedDevotionCaption,sharedReadingDate} from './SharedDevotionCaption'
@@ -1329,7 +1329,6 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [lunchPraiseTracks, setLunchPraiseTracks] = useState<LunchPraiseTrack[]>([])
   const [isTrackLoading, setIsTrackLoading] = useState(true)
   const [profileRecordTab, setProfileRecordTab] = useState<ProfileRecordTab>('devotion')
-  const [expandedProfilePrayerId, setExpandedProfilePrayerId] = useState('')
   const [expandedProfileQuestionId, setExpandedProfileQuestionId] = useState('')
   const [selectedProfilePhotoId, setSelectedProfilePhotoId] = useState('')
   const [selectedFeedPhotoId, setSelectedFeedPhotoId] = useState('')
@@ -1367,6 +1366,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const activeIdentity = aiLoginAccounts.find(account => account.accountId === activityId)
   const authorName = activeIdentity?.displayName || currentProfile.displayName
   const authorAvatarUrl = activeIdentity ? '' : currentProfile.avatarUrl
+  const applicationDiaryCount=useApplicationDiaryCount(currentUser?.uid||'',activeTab==='profile')
   const social=useFaithConnections(currentUser?.uid||'',authorName)
   const groupFeed=useGroupFeed(currentUser?.uid||'',social.friends,social.groups)
   const notificationPreferences=useNotificationPreferences(currentUser?.uid||'')
@@ -3370,10 +3370,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
             <div className="faith-profile-counts" aria-label="기록 수">
               <div><strong>{entries.length+standaloneProfilePhotos.length}</strong><span>묵상</span></div>
               <div><strong>{social.friends.length}</strong><span>친구</span></div>
-              <div><strong>{prayerRequests.filter((item) => item.authorUid === currentUser?.uid || !item.authorUid).length}</strong><span>기도</span></div>
+              <div><strong>{applicationDiaryCount}</strong><span>적용</span></div>
               <div><strong>{faithQuestions.filter((item) => item.authorUid === currentUser?.uid || !item.authorUid).length}</strong><span>질문</span></div>
             </div>
-            {profileRecordTab!=='friends'&&<section className="faith-week-panel" aria-label="주간 달력">
+            {profileRecordTab!=='friends'&&profileRecordTab!=='prayer'&&<section className="faith-week-panel" aria-label="주간 달력">
               <div className="faith-week-head">
                 <button aria-label="이전 주" className="faith-icon-button" type="button" onClick={() => setSelectedDate(addDaysToKstDateKey(selectedDate, -7))}>
                   <Icon name="back" />
@@ -3403,7 +3403,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 {([
                   ['devotion', '묵상'],
                   ['friends', '친구'],
-                  ['prayer', '기도'],
+                  ['prayer', '적용'],
                   ['qna', '질문'],
                 ] as Array<[ProfileRecordTab, string]>).map(([id, label]) => (
                   <button aria-selected={profileRecordTab === id} key={id} role="tab" type="button" onClick={() => setProfileRecordTab(id)}>{label}</button>
@@ -3454,27 +3454,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                   </div>
               ) : null}
               {profileRecordTab==='friends'&&<ConnectionHub kind="inline" social={social} notifications={social.unread} enabled={notificationPreferences.loaded&&notificationPreferences.values.friends} onSignIn={onChurchSignIn}/>}
-              {profileRecordTab === 'prayer' ? (
-                <div className="faith-record-list">
-                  {prayerRequests.filter((request) => request.authorUid === currentUser?.uid || !request.authorUid).length ? prayerRequests.filter((request) => request.authorUid === currentUser?.uid || !request.authorUid).map((request) => (
-                    <article className="faith-record-row faith-expand-row" key={request.id}>
-                      <button type="button" onClick={() => setExpandedProfilePrayerId((currentId) => currentId === request.id ? '' : request.id)}>
-                        <time>{formatDateTime(request.createdAt)}</time>
-                        <strong>{request.title}</strong>
-                      </button>
-                      {expandedProfilePrayerId === request.id ? (
-                        <section className="faith-inline-detail">
-                          {request.body ? <p>{request.body}</p> : null}
-                          <div className="faith-detail-actions">
-                            <button className="faith-outline-button" type="button" onClick={() => startPrayerEdit(request)}><Icon name="edit" /> 수정</button>
-                            <button className="faith-danger-button" type="button" onClick={() => void handlePrayerDelete(request)}><Icon name="close" /> 삭제</button>
-                          </div>
-                        </section>
-                      ) : null}
-                    </article>
-                  )) : <EmptyState>작성한 기도가 없습니다.</EmptyState>}
-                </div>
-              ) : null}
+              {profileRecordTab==='prayer'?<ApplicationDiary key={currentUser?.uid||'guest'} uid={currentUser?.uid||''} today={todayKey}/>:null}
               {profileRecordTab === 'qna' ? (
                 <div className="faith-record-list">
                   {faithQuestions.filter((question) => question.authorUid === currentUser?.uid || !question.authorUid).length ? faithQuestions.filter((question) => question.authorUid === currentUser?.uid || !question.authorUid).map((question) => (

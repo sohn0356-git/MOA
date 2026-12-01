@@ -45,6 +45,12 @@ try{
  await writer.page.getByRole('button',{name:'2026-11-30 적용일기 수정',exact:true}).click();assert.equal(await writer.page.getByLabel('적용일기 제목').inputValue(),'먼저 건넨 안부');await writer.page.getByLabel('적용일기 제목').fill('이어가는 실천');await writer.page.getByLabel('적용일기 내용').fill('실천을 이어갔다.');await writer.page.getByRole('button',{name:'일기 저장',exact:true}).click();await writer.page.locator('.application-diary-entry p').filter({hasText:'실천을 이어갔다.'}).waitFor()
  await writer.page.getByRole('button',{name:'일기 쓰기',exact:true}).waitFor();await writer.page.getByRole('heading',{name:'이어가는 실천',exact:true}).waitFor();assert.equal(await writer.page.locator('.application-diary-entry').first().evaluate(node=>getComputedStyle(node).borderRadius),'2px');await writer.page.screenshot({path:'test-results/application-diary/mobile.png',fullPage:true})
  assert.equal(await writer.page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
+ await writer.page.getByRole('navigation',{name:'MOA'}).getByRole('button',{name:'내 기록',exact:true}).click()
+ await writer.page.getByRole('tab',{name:'적용',exact:true}).click()
+ await writer.page.getByRole('heading',{name:'이어가는 실천',exact:true}).waitFor()
+ assert.equal(await writer.page.getByRole('tab',{name:'기도',exact:true}).count(),0)
+ assert.equal(await writer.page.getByRole('region',{name:'주간 달력'}).count(),0)
+ await writer.page.waitForFunction(()=>document.querySelector('.faith-profile-counts>div:nth-child(3) strong')?.textContent==='1')
  writer.page.on('dialog',dialog=>dialog.accept());await writer.page.getByRole('button',{name:'2026-11-30 적용일기 삭제',exact:true}).click();await writer.page.locator('.application-diary-entry p').filter({hasText:'실천을 이어갔다.'}).waitFor({state:'hidden'})
  assert.deepEqual(errors,[]);console.log('Application diary: renamed navigation, date/body create, private accounts, reload persistence, edit/delete and mobile layout passed.')
 }finally{await browser.close();await server.close();await rm(folder,{recursive:true,force:true})}
