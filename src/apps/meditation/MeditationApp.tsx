@@ -1,4 +1,5 @@
-import {useGroupFeed,groupFeedKey} from './useGroupFeed'
+import {buildGroupGallery} from './groupGallery'
+import {useGroupFeed} from './useGroupFeed'
 import {SharedDevotionCaption,sharedReadingDate} from './SharedDevotionCaption'
 import {CommentComposer} from '../../components/CommentComposer'
 import {publishFaithActivity} from './publishFaithActivity'
@@ -1439,7 +1440,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const ownFeedPhotos = useMemo(() => buildPersonalFeed([...publicCrossPhotos, ...crossPhotos], entries, currentUser?.uid), [publicCrossPhotos, crossPhotos, entries, currentUser?.uid])
   const feedPins=useFeedPins(currentUser?.uid||'')
   const selectedPrivateGroup=groupFeed.groups.find(g=>g.key===selectedFeedGroup)
-  const galleryPhotos: CrossPhoto[] = feedScope==='mine'?ownFeedPhotos:selectedPrivateGroup?[...groupFeed.photos,...ownFeedPhotos.map(p=>({...p,groupKey:groupFeedKey(currentUser?.uid||'',p.groupId||'')}))].filter(p=>p.audience==='group'&&p.groupKey===selectedPrivateGroup.key):selectedFeedGroup?[]:publicCrossPhotos
+  const galleryPhotos: CrossPhoto[] = feedScope==='mine'?ownFeedPhotos:selectedPrivateGroup?buildGroupGallery(selectedPrivateGroup,publicCrossPhotos,groupFeed.photos,ownFeedPhotos,currentUser?.uid||''):selectedFeedGroup?[]:publicCrossPhotos
   const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!!selectedPrivateGroup||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount,feedPins.pins).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount,feedPins.pins])
   const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...visibleGalleryPhotos],currentUser?.uid||'')
   const publicGroupNames = groupFeed.groups.map(g=>g.key)

@@ -4,7 +4,7 @@ import {getFaithDb} from '../../services/faithSession'
 import type {FriendGroup} from './useFaithConnections'
 import {buildPersonalFeed,type FeedPhoto} from './personalFeed'
 import type {ShareableDevotion} from './devotionSharing'
-export type FeedGroup={key:string;id:string;owner:string;name:string;label:string}
+export type FeedGroup={key:string;id:string;owner:string;name:string;label:string;members?:Record<string,true>}
 export const groupFeedKey=(owner:string,id:string)=>owner+'/'+id
 export function useGroupFeed(uid:string,friends:{uid:string;name:string}[],ownGroups:FriendGroup[]){
  const [state,setState]=useState({uid,groups:[] as FeedGroup[],photos:[] as FeedPhoto[],error:''})
@@ -19,7 +19,7 @@ export function useGroupFeed(uid:string,friends:{uid:string;name:string}[],ownGr
    for(const [key,stop] of stops)if(!desired.has(key)){stop();stops.delete(key);clear(key)}
    for(const [key,{owner,id,friend}] of desired)if(!stops.has(key))stops.set(key,onValue(ref(getFaithDb(),'users/'+owner+'/friendGroups/'+id),s=>{
     const group=s.val() as FriendGroup|null;if(!group?.members?.[uid]){clear(key);return}
-    groups.set(key,{key,owner,id,name:group.name,label:group.name+' · '+friend});publish()
+    groups.set(key,{key,owner,id,name:group.name,label:group.name+' · '+friend,members:group.members});publish()
     if(!postStops.has(key))postStops.set(key,onValue(query(ref(getFaithDb(),'users/'+owner+'/meditationEntries'),orderByChild('groupId'),equalTo(id)),entries=>{
      const values=Object.entries(entries.val()||{}).map(([entryId,e])=>({...e as ShareableDevotion&{createdAt:string},id:entryId,authorUid:owner})).filter(e=>e.audience==='group'&&e.groupId===id)
      posts.set(key,buildPersonalFeed([],values,owner).map(photo=>({...photo,groupKey:key})));publish()
@@ -29,5 +29,5 @@ export function useGroupFeed(uid:string,friends:{uid:string;name:string}[],ownGr
   return()=>{alive=false;off();stops.forEach(stop=>stop());postStops.forEach(stop=>stop())}
  },[uid,friendKey])
  const current=state.uid===uid?state:{groups:[],photos:[],error:''}
- return{groups:[...ownGroups.map(g=>({key:groupFeedKey(uid,g.id),id:g.id,owner:uid,name:g.name,label:g.name})),...current.groups],photos:current.photos,error:current.error}
+ return{groups:[...ownGroups.map(g=>({key:groupFeedKey(uid,g.id),id:g.id,owner:uid,name:g.name,label:g.name,members:g.members})),...current.groups],photos:current.photos,error:current.error}
 }
