@@ -5,6 +5,9 @@ on:
     paths:
       - functions/src/dailyScripture.ts
       - functions/src/dailyScriptureSource.mjs
+      - functions/scripts/check-daily-scripture-services.mjs
+      - functions/scripts/deploy-daily-scripture.cjs
+      - scripts/verify-daily-scripture-endpoint.mjs
       - functions/tsconfig.json
       - .github/workflows/deploy-daily-scripture.yml
   workflow_dispatch:
@@ -30,12 +33,29 @@ jobs:
       - run: npm --prefix functions run build
       - run: node scripts/test-daily-verse.mjs
       - run: node scripts/test-daily-scripture-repair.mjs
-      - name: Deploy on-demand scripture repair
+      - name: Prepare deployment identity
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/scripture-service-account.json"
+      - name: Check actual API availability and enable required services if permitted
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/scripture-service-account.json
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
-        run: |
-          printf '%s' "$FIREBASE_SERVICE_ACCOUNT" > "$RUNNER_TEMP/scripture-service-account.json"
-          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/scripture-service-account.json"
-          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
-          npx --yes firebase-tools@latest deploy --project "$FIREBASE_PROJECT_ID" --only functions:faithDailyScripture --non-interactive
+          SCRIPTURE_API_STATES: ${{ runner.temp }}/scripture-api-states.json
+        run: node functions/scripts/check-daily-scripture-services.mjs
+      - name: Install deployment CLI
+        run: npm install --prefix "$RUNNER_TEMP/scripture-cli" --no-audit --no-fund firebase-tools@latest
+      - name: Deploy on-demand scripture repair
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/scripture-service-account.json
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          FIREBASE_CLI_ROOT: ${{ runner.temp }}/scripture-cli/node_modules/firebase-tools
+          SCRIPTURE_API_STATES: ${{ runner.temp }}/scripture-api-states.json
+        run: node functions/scripts/deploy-daily-scripture.cjs
+      - name: Verify live repair endpoint
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+        run: node scripts/verify-daily-scripture-endpoint.mjs
+      - name: Remove deployment identity
+        if: always()
+        run: rm -f "$RUNNER_TEMP/scripture-service-account.json" "$RUNNER_TEMP/scripture-api-states.json"
