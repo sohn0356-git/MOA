@@ -1,9 +1,9 @@
-# AI professor avatar
+# AI exclusive avatar: Lightbot
 
-Registered AI accounts receive an exclusive professor model wherever PixelAvatar is rendered: own profile, chapel/lobby, other chapel participants, feed author badge, friend garden, editor preview and sample cards.
+The former professor design is replaced by a fixed pixel robot mascot (빛봇): ivory shell, olive articulated limbs, amber antenna and chest light, terracotta boots and a small backpack. The renderer uses the existing movement, rotation, sitting and kneeling rigs.
 
-The model adds a swept quiff with silver temples, round gold glasses, layered coat/lapels and waistcoat, burgundy tie, watch chain and leather book. Existing saved skin, hair, clothes and trouser colours and gender remain editable. Sitting and kneeling retain their existing rigs; coat tails are hidden in those poses and the book is hidden while kneeling to avoid clipping.
+Registered AI UIDs receive this model across profile, chapel/lobby/peers, feed author badges, friend garden and editor. Ordinary customization cannot construct its geometry. Saved gender, palette, hair and clothing options do not affect Lightbot. The AI editor provides rotation and name editing only; regular users retain all existing customization controls. Old appearance records are preserved without migration.
 
-Eligibility comes from the existing registered AI UID list, passed separately from appearance data. There is no new persisted role, appearance flag or database rule. Ordinary profiles cannot obtain the extra geometry by copying colours/options or using an AI display name. Public author badges use the existing owner-first author identity resolver. This is appearance selection, not a new authorization mechanism; existing write permissions are unchanged.
+Eligibility uses the actual UID separately from appearance data and the existing registered AI list. There is no persisted role/model flag, new database schema or new authorization mechanism. Owner-first author identity remains in use.
 
-Validation: all 288 unit/component tests pass, including AI-only model selection, copied/forged appearance exclusion, owner-first feed identity and female/prayer preservation. `scripts/test-professor-browser.mjs` uses a local fixture with the actual renderer/editor to inspect five rotations and three poses, verify the AI and ordinary editors, save colours without identity fields and check browser errors. Reviewed screenshots of the model and editor. Production build and theme-token policy pass.
+Validation: full unit/component suite, production build, theme policy; native Chromium checks five rotations, walking/standing/sitting/kneeling, author badge, fixed AI editor, name-only save without identity fields and ordinary editor access. Screenshots reviewed.
