@@ -7,7 +7,7 @@ function Block({name,x,y,width,height,depth}:{name:string;x:number;y:number;widt
  </div>
 }
 export function PixelAvatar({uid,facing,moving,seated,scale,profile=defaultAvatar(),pose,label='나의 3D 픽셀 아바타'}:{uid?:string;facing:number;moving:boolean;seated:boolean;scale:number;profile?:AvatarProfile;pose?:AvatarPose;label?:string}) {
- if(uid&&canUploadFaithPhoto({uid}))return <RobotAvatar facing={facing} moving={moving} seated={seated} scale={scale} pose={pose} label={label}/>
+ if(uid&&canUploadFaithPhoto({uid}))return <CatAvatar facing={facing} moving={moving} seated={seated} scale={scale} pose={pose} label={label}/>
  const gender=profile.gender??'male'
  const narrow=gender==='female'
  const hairStyle=profile.hairStyle??0,longHair=narrow&&(hairStyle===0||hairStyle===3),bob=hairStyle===1
@@ -42,12 +42,13 @@ export function PixelAvatar({uid,facing,moving,seated,scale,profile=defaultAvata
  </div>
 }
 
-function RobotAvatar({facing,moving,seated,scale,pose,label}:{facing:number;moving:boolean;seated:boolean;scale:number;pose?:AvatarPose;label:string}){
- return <div className="pixel-avatar pixel-robot" role="img" aria-label={label} data-robot="true" data-moving={moving} data-seated={pose?pose==='sitting':seated} data-pose={pose||(seated?'sitting':'standing')} style={{'--avatar-facing':facing+'deg','--avatar-scale':scale} as CSSProperties}>
-  <span className="pixel-avatar-shadow"/><div className="pixel-avatar-model"><div className="pixel-upper-body">
-   <div className="pixel-head-rig"><Block name="robot-head" x={5} y={-2} width={24} height={21} depth={19}/><Block name="robot-visor" x={7} y={3} width={20} height={12} depth={2}/><span className="pixel-robot-eyes"/><Block name="robot-ear-left" x={1} y={5} width={4} height={9} depth={10}/><Block name="robot-ear-right" x={29} y={5} width={4} height={9} depth={10}/><Block name="robot-antenna" x={16} y={-8} width={2} height={6} depth={2}/><Block name="robot-light" x={14} y={-12} width={6} height={5} depth={6}/></div>
-   <Block name="robot-body" x={8} y={21} width={18} height={21} depth={13}/><Block name="robot-core" x={13} y={26} width={8} height={9} depth={2}/><Block name="robot-pack" x={10} y={24} width={14} height={15} depth={6}/>
-   {['left','right'].map(side=><div className={'pixel-limb pixel-arm-'+side} key={side}><Block name="robot-arm" x={0} y={0} width={6} height={17} depth={8}/><Block name="robot-hand" x={0} y={17} width={6} height={6} depth={8}/></div>)}
-  </div>{['left','right'].map(side=><div className={'pixel-limb pixel-leg-'+side} key={side}><div className="pixel-thigh"><Block name="robot-leg" x={0} y={0} width={7} height={11} depth={8}/><div className="pixel-shin"><Block name="robot-leg" x={0} y={0} width={7} height={11} depth={8}/><Block name="robot-boot" x={-1} y={8} width={9} height={5} depth={13}/></div></div></div>)}</div>
+function CatAvatar({facing,moving,seated,scale,pose,label}:{facing:number;moving:boolean;seated:boolean;scale:number;pose?:AvatarPose;label:string}){
+ return <div className="pixel-avatar pixel-cat" role="img" aria-label={label} data-cat="true" data-moving={moving} data-pose={pose||(seated?'sitting':'standing')} style={{'--avatar-facing':facing+'deg','--avatar-scale':scale} as CSSProperties}>
+  <span className="pixel-avatar-shadow"/><div className="pixel-avatar-model pixel-cat-model">
+   <div className="pixel-cat-head"><Block name="cat-head" x={7} y={29} width={20} height={18} depth={17}/><Block name="cat-ear-left" x={7} y={24} width={6} height={7} depth={7}/><Block name="cat-ear-right" x={21} y={24} width={6} height={7} depth={7}/><Block name="cat-muzzle" x={11} y={39} width={12} height={6} depth={3}/><span className="pixel-cat-face"/></div>
+   <Block name="cat-body" x={8} y={44} width={18} height={15} depth={29}/><Block name="cat-scarf" x={7} y={45} width={20} height={4} depth={8}/><Block name="cat-scarf-tip" x={22} y={48} width={4} height={9} depth={3}/>
+   {['front-left','front-right','back-left','back-right'].map((leg,i)=><div key={leg} className={'pixel-cat-leg pixel-cat-'+leg} style={{left:i%2?21:7,'--cat-leg-z':i<2?'10px':'-10px'} as CSSProperties}><Block name="cat-leg" x={0} y={0} width={6} height={10} depth={6}/><Block name="cat-paw" x={0} y={8} width={6} height={4} depth={8}/></div>)}
+   <div className="pixel-cat-tail"><Block name="cat-tail" x={0} y={0} width={5} height={18} depth={5}/><Block name="cat-tail-tip" x={0} y={-4} width={8} height={5} depth={5}/></div>
+  </div>
  </div>
 }

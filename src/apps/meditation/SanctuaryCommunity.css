@@ -125,4 +125,4 @@
 .sanctuary-avatar-random-tools{display:flex;justify-content:flex-end;margin-bottom:4px}
 .sanctuary-avatar-random{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:7px 12px;border:1px solid var(--moa-primary-soft);border-radius:11px;background:var(--moa-border-soft);color:var(--moa-primary);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
 .sanctuary-avatar-random:hover{background:var(--moa-primary-tint)}.sanctuary-avatar-random:focus-visible{outline:2px solid var(--moa-primary);outline-offset:3px}.sanctuary-avatar-random:disabled{opacity:.55;cursor:wait}
-.sanctuary-robot-note{margin:0 0 12px;padding:10px 12px;border:1px solid var(--moa-border);border-radius:12px;color:var(--moa-muted);background:var(--moa-canvas);font-size:11px;line-height:1.8}
+.sanctuary-cat-note{margin:0 0 12px;padding:10px 12px;border:1px solid var(--moa-border);border-radius:12px;color:var(--moa-muted);background:var(--moa-canvas);font-size:11px;line-height:1.8}

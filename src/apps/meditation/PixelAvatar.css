@@ -74,15 +74,27 @@
 .pixel-avatar .voxel-tunic-flare{--voxel-front:var(--avatar-shirt);--voxel-side:color-mix(in srgb,var(--avatar-shirt),black 20%);--voxel-top:color-mix(in srgb,var(--avatar-shirt),white 15%)}
 .pixel-avatar[data-top-style="2"] .voxel-tunic-flare .voxel-face-front{background:repeating-linear-gradient(var(--avatar-shirt) 0 4px,color-mix(in srgb,var(--avatar-shirt),white 48%) 4px 6px)}
 
-/* Fixed AI mascot artwork: ivory shell, olive joints and a warm light core. */
-.pixel-robot .voxel-block{--voxel-front:#ede6d4;--voxel-side:#b3ad94;--voxel-top:#fff8e7}
-.pixel-robot .voxel-robot-head{--voxel-front:#eae5d2;--voxel-side:#b5b39b;--voxel-top:#fff9e8}
-.pixel-robot .voxel-robot-visor{--voxel-front:#303e38;--voxel-side:#233029;--voxel-top:#506054;transform:translateZ(10px)}
-.pixel-robot-eyes{position:absolute;left:11px;top:7px;width:3px;height:4px;background:#f1d48b;box-shadow:9px 0 #f1d48b;transform:translateZ(12px)}
-.pixel-robot .voxel-robot-ear-left,.pixel-robot .voxel-robot-ear-right,.pixel-robot .voxel-robot-hand,.pixel-robot .voxel-robot-leg{--voxel-front:#778264;--voxel-side:#505e48;--voxel-top:#98a182}
-.pixel-robot .voxel-robot-antenna{--voxel-front:#778264;--voxel-side:#505e48;--voxel-top:#98a182}
-.pixel-robot .voxel-robot-light,.pixel-robot .voxel-robot-core{--voxel-front:#e5b66f;--voxel-side:#b87c4c;--voxel-top:#ffe2a1}
-.pixel-robot .voxel-robot-core{transform:translateZ(8px)}
-.pixel-robot .voxel-robot-core .voxel-face-front:after{content:'';position:absolute;inset:2px;background:#fff0bb;box-shadow:0 0 5px #f9cf8190}
-.pixel-robot .voxel-robot-pack{--voxel-front:#af6348;--voxel-side:#7c4b38;--voxel-top:#cf8b66;transform:translateZ(-9px)}
-.pixel-robot .voxel-robot-boot{--voxel-front:#af6348;--voxel-side:#7c4b38;--voxel-top:#cf8b66}
+/* Fixed AI companion artwork: cream cat with a small olive scarf. */
+.pixel-cat .voxel-block{--voxel-front:#f1dfba;--voxel-side:#c7af88;--voxel-top:#fff0d1}
+.pixel-cat-head{position:absolute;inset:0;transform:translateZ(12px);transform-style:preserve-3d}
+.pixel-cat .voxel-cat-ear-left,.pixel-cat .voxel-cat-ear-right{transform:translateZ(1px)}
+.voxel-cat-ear-left .voxel-face-front:after,.voxel-cat-ear-right .voxel-face-front:after{content:'';position:absolute;inset:3px 2px 1px;background:#d39d8a}
+.pixel-cat .voxel-cat-muzzle{--voxel-front:#fff2d9;--voxel-side:#e1ccb0;--voxel-top:#fff5e5;transform:translateZ(9px)}
+.pixel-cat-face{position:absolute;left:11px;top:35px;width:3px;height:4px;background:#596044;box-shadow:9px 0 #596044;transform:translateZ(10px)}
+.pixel-cat-face:before{content:'';position:absolute;left:5px;top:5px;width:2px;height:2px;background:#ba8071;box-shadow:0 2px #92715c;transform:translateZ(2px)}
+.pixel-cat-face:after{content:'';position:absolute;left:-4px;top:5px;width:4px;height:1px;background:#b69c78;box-shadow:18px 0 #b69c78,0 2px #b69c78,18px 2px #b69c78}
+.pixel-cat .voxel-cat-scarf,.pixel-cat .voxel-cat-scarf-tip{--voxel-front:#788057;--voxel-side:#515d3c;--voxel-top:#a1a87c;transform:translateZ(14px)}
+.pixel-cat .voxel-cat-scarf-tip{transform:translateZ(18px) rotateZ(-10deg)}
+.pixel-cat-leg{position:absolute;top:56px;width:6px;height:12px;transform-style:preserve-3d;transform-origin:50% 0;transform:translateZ(var(--cat-leg-z))}
+.pixel-cat .voxel-cat-paw{--voxel-front:#fff0d6;--voxel-side:#dbc49f;--voxel-top:#fff5e5}
+.pixel-cat-tail{position:absolute;left:22px;top:37px;transform:translateZ(-17px) rotateZ(18deg);transform-origin:50% 100%;transform-style:preserve-3d}
+.pixel-cat .voxel-cat-tail-tip{--voxel-front:#dcc298;--voxel-side:#bda27a;--voxel-top:#f1ddba}
+.pixel-cat[data-moving=true] .pixel-cat-front-left,.pixel-cat[data-moving=true] .pixel-cat-back-right{animation:cat-step .5s ease-in-out infinite alternate}
+.pixel-cat[data-moving=true] .pixel-cat-front-right,.pixel-cat[data-moving=true] .pixel-cat-back-left{animation:cat-step .5s ease-in-out infinite alternate-reverse}
+@keyframes cat-step{from{transform:translateZ(var(--cat-leg-z)) rotateX(-24deg)}to{transform:translateZ(var(--cat-leg-z)) rotateX(24deg)}}
+.pixel-cat[data-pose=sitting] .voxel-cat-body,.pixel-cat[data-pose=kneeling] .voxel-cat-body{top:49px!important}
+.pixel-cat[data-pose=sitting] .pixel-cat-back-left,.pixel-cat[data-pose=sitting] .pixel-cat-back-right,.pixel-cat[data-pose=kneeling] .pixel-cat-leg{top:61px;transform:translateZ(var(--cat-leg-z)) scaleY(.5);animation:none}
+.pixel-cat[data-pose=kneeling] .pixel-cat-head{transform:translateY(11px) translateZ(12px) rotateX(12deg);transform-origin:50% 70%}
+.pixel-cat[data-pose=kneeling] .voxel-cat-scarf,.pixel-cat[data-pose=kneeling] .voxel-cat-scarf-tip{top:55px!important}
+.pixel-cat[data-pose=sitting] .pixel-cat-tail,.pixel-cat[data-pose=kneeling] .pixel-cat-tail{left:25px;top:53px;transform:translateZ(0) rotateZ(-80deg)}
+@media(prefers-reduced-motion:reduce){.pixel-cat .pixel-cat-leg{animation:none!important}}

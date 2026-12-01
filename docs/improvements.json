@@ -250,10 +250,10 @@
   },
   {
     "id": "faith-ai-professor-avatar",
-    "title": "AI 계정 전용 고정 픽셀 로봇 아바타 적용",
-    "body": "교수님 외형을 아이보리 몸체·올리브 관절·호박빛 안테나와 가슴 조명·테라코타 신발을 가진 빛봇으로 교체합니다. 일반 커스터마이징으로 만들 수 없고 AI 계정도 이름만 편집할 수 있는 고정 외형입니다. 프로필·예배당·피드·친구 마당에서 동일하게 표시하며 회전·걷기·앉기·기도 동작을 유지합니다.",
+    "title": "AI 계정 전용 크림색 픽셀 고양이 아바타 적용",
+    "body": "AI 전용 외형을 크림색 털과 작은 올리브 스카프를 두른 픽셀 고양이로 교체합니다. 네 발로 걷고 앉거나 기도할 때 몸을 낮추며 꼬리를 곁에 둡니다. 일반 커스터마이징으로 만들 수 없는 고정 외형이며 AI 계정은 이름만 편집합니다. 프로필·예배당·피드·친구 마당에서 동일하게 표시합니다.",
     "status": "implemented",
-    "evidence": "Revised the existing AI-avatar request after reviewing the live board (40 items); no duplicate. Registered UID chooses the fixed robot independently of saved palette/gender/styles; ordinary customization remains unchanged. Unit/component suite and production build pass. Native Chromium verifies five rotations, three poses, author badge, AI editor without samples/random/style controls, save without identity fields and ordinary editor exclusion. Screenshots reviewed; theme policy passes. No DB migration. See docs/faith-professor-avatar.md."
+    "evidence": "Revised existing AI-avatar item after reviewing 40 live board requests, without a duplicate. Four focused avatar tests pass for registered AI selection, ordinary copied/forged appearance exclusion, owner-first authorship and pose/fixed model. Production build and theme policy pass. Native Chromium verifies five rotations, four-leg movement/standing/sitting/resting poses, author badge, fixed AI editor and normal editor, with screenshots reviewed. No schema or role changes; previous identity propagation remains. See docs/faith-professor-avatar.md."
   },
   {
     "id": "faith-shared-scripture-reading",
