@@ -1,3 +1,4 @@
+import {SharedDevotionCaption,sharedReadingDate} from './SharedDevotionCaption'
 import {CommentComposer} from '../../components/CommentComposer'
 import {publishFaithActivity} from './publishFaithActivity'
 import {FaithNotificationCenter} from './FaithNotificationCenter'
@@ -5,7 +6,7 @@ import {FaithReminderSettings} from './FaithReminderSettings'
 import {ConnectionHub,NotificationSwitches} from './FaithConnections'
 import {useFaithConnections,useNotificationPreferences} from './useFaithConnections'
 import './FaithFlow.css'
-import {cleanScriptureQuote,cleanSharedDevotionCaption} from './scriptureText'
+import {cleanScriptureQuote} from './scriptureText'
 import {FeedAuthorAvatar,FeedAuthorDialog,SyncedAuthorAvatar,useFeedAuthorAvatars,authorUid} from './FeedAuthor'
 import {canUploadFaithPhoto} from './aiPhotoAccess'
 import {normalizeAvatar,type AvatarProfile} from './sanctuaryCommunity'
@@ -2898,7 +2899,12 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                               
                                 <img alt={photo.sourceType === 'devotion' ? '묵상에 첨부한 사진' : photo.caption || '오늘의 묵상 사진'} src={photo.imageUrl} style={{ objectPosition: photo.objectPosition ?? '50% 50%' }} />
                             </div> : null}
-                            {photo.caption ? <FeedCaption text={photo.sourceType==='devotion'?cleanSharedDevotionCaption(photo.caption):photo.caption} /> : null}
+                            {photo.caption ? photo.sourceType==='devotion'?<SharedDevotionCaption key={photoKey} text={photo.caption} onRead={sharedReadingDate(photo.selectedDate)?()=>{
+                              if(!requestDraftNavigation())return
+                              close();setSelectedDate(photo.selectedDate);setSelectedVerseNumbers([]);setSavedVerseQuote(null)
+                              setActiveTab('devotion');setDevotionView('read');setErrorMessage('');setStatusMessage('')
+                              window.scrollTo({top:0,behavior:'instant'})
+                            }:undefined}/>:<FeedCaption text={photo.caption}/> : null}
                             {photo.audience && photo.audience !== 'public' ? null : <ReactionRow
                               commentCount={comments.length || photo.commentCount || 0}
                               onComment={() => setExpandedPhotoId((currentId) => currentId === photoKey ? '' : photoKey)}

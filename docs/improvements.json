@@ -254,5 +254,12 @@
     "body": "AI 계정에 일반 커스터마이징으로 만들 수 없는 입체 코트·조끼·금테 안경·새치 머리·가죽 책을 적용합니다. 프로필, 예배당, 피드 작성자, 친구 마당과 편집 미리보기에 함께 표시하며 기존 색상·이름·성별 편집은 유지합니다.",
     "status": "implemented",
     "evidence": "Reviewed live board (38 items) and manifest; no existing professor-avatar request. All 288 tests pass, including registered AI identity, forged/copied appearance exclusion, owner-first feed authorship and female/kneeling preservation. Real Chromium verifies five rotations, standing/sitting/kneeling, AI preview/presets, colour saving without identity fields, ordinary editor unchanged and no runtime errors. Model/editor screenshots reviewed; production build and theme-token policy pass. No persisted role or schema changes. See docs/faith-professor-avatar.md."
+  },
+  {
+    "id": "faith-shared-scripture-reading",
+    "title": "공유 묵상 말씀에서 해당 날짜 본문으로 이동",
+    "body": "공유 묵상의 말씀 부분을 누르면 작은 책 아이콘이 나타나고, 아이콘을 누르면 해당 글에 지정된 날짜의 본문을 묵상·기도 탭에서 읽고 묵상할 수 있습니다. 묵상·기도문은 선택 영역에서 제외하고 날짜가 없거나 잘못된 글에는 이동 버튼을 표시하지 않습니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live board (39 items) and manifest without a duplicate. Eight focused component/gallery tests pass: two-step selection/action, toggle, scripture/body separation, legacy bilingual-prefix cleanup, scripture-only and no-scripture posts, missing destination and invalid dates. Production build, theme-token policy and diff checks pass. Navigation guards draft changes before closing the gallery, opens devotion/read for the source selectedDate and clears prior verse selection without copying another author’s meditation."
   }
 ]
