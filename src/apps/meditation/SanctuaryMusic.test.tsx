@@ -8,7 +8,7 @@ beforeEach(()=>{vi.spyOn(HTMLMediaElement.prototype,'play').mockResolvedValue();
 afterEach(()=>{cleanup();vi.restoreAllMocks()})
 it('streams the supplied M4A in a loop at low volume from the app origin without a video or Firebase request',()=>{
  const view=render(<SanctuaryMusic/>),node=view.container.querySelector('audio')!
- expect(node.getAttribute('src')).toBe(SANCTUARY_CCM_URL);expect(new URL(node.src).origin).toBe(location.origin);expect(node.loop).toBe(true);expect(node.volume).toBe(.3)
+ expect(node.getAttribute('src')).toBe(SANCTUARY_CCM_URL);expect(new URL(node.src).origin).toBe(location.origin);expect(node.loop).toBe(true);expect(node.volume).toBe(.6)
  expect(node.preload).toBe('none');expect(node.crossOrigin).toBeNull()
  expect(node.play).toHaveBeenCalledOnce();expect(view.container.querySelector('iframe')).toBeNull()
  fireEvent.playing(node)
