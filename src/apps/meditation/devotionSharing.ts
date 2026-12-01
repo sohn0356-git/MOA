@@ -5,7 +5,7 @@ import { isDevotionImage } from './devotionImage'
 
 export type ShareableDevotion = {
   authorPixelAvatar?:AvatarProfile; photoUrl?:string; photoStoragePath?:string
-  groupName?: string
+  groupId?: string; groupName?: string
   id: string; audience: 'private' | 'public' | 'group'; mind: string; apply: string; prayer?: string
   verseText: string; reference: string; selectedDate: string; crossImage?: string
   authorName?: string; authorAvatarUrl?: string; activityId?: string

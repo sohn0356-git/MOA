@@ -1,5 +1,5 @@
 import {useEffect,useState} from 'react'
-import {onValue,ref,query,orderByChild,equalTo,set,update,remove,push,serverTimestamp,runTransaction} from 'firebase/database'
+import {onValue,ref,query,orderByChild,equalTo,set,update,push,serverTimestamp,runTransaction} from 'firebase/database'
 import {getFaithAuth,getFaithDb} from '../../services/faithSession'
 export type FriendRequest={id:string;from:string;to:string;fromName:string;toName:string;status:'pending'|'accepted'|'rejected';createdAt:number;updatedAt:number}
 export type FriendGroup={id:string;name:string;createdAt:number;members?:Record<string,true>}
@@ -29,6 +29,8 @@ export function useFaithConnections(uid:string,name:string){
  },[uid,retryKey])
  const current=state.owner===uid?state:empty(),requests=[...current.incoming,...current.outgoing]
  const friends=[...new Map(requests.filter(r=>r.status==='accepted').map(r=>{const incoming=r.to===uid;return[incoming?r.from:r.to,{uid:incoming?r.from:r.to,name:incoming?r.fromName:r.toName}]})).values()]
+ const membershipKey=JSON.stringify(current.groups.map(g=>[g.id,Object.keys(g.members||{}).sort()]))
+ useEffect(()=>{if(!uid||current.ready!==15)return;const changes=Object.fromEntries(current.groups.flatMap(g=>Object.keys(g.members||{}).filter(member=>friends.some(f=>f.uid===member)).map(member=>['friendGroupAccess/'+member+'/'+uid+'/'+g.id,true])));if(Object.keys(changes).length)void update(ref(getFaithDb()),changes).catch(()=>setError('친구 그룹 연결을 동기화하지 못했습니다. 다시 불러와주세요.'))},[uid,membershipKey,current.ready])
  const notices=requests.filter(r=>r.to===uid&&r.status==='pending'||r.from===uid&&r.status==='accepted').sort((a,b)=>b.updatedAt-a.updatedAt)
  function guard(){if(!uid||getFaithAuth().currentUser?.uid!==uid)throw Error('로그인 계정을 확인해주세요.')}
  function relationship(target:string){return requests.find(r=>r.status==='accepted'&&(r.from===target||r.to===target))||requests.find(r=>r.status==='pending'&&(r.from===target||r.to===target))||requests.find(r=>r.from===target||r.to===target)}
@@ -39,11 +41,11 @@ export function useFaithConnections(uid:string,name:string){
  }
  async function respond(request:FriendRequest,accept:boolean){guard();await update(ref(getFaithDb(),'friendRequests/'+request.id),{status:accept?'accepted':'rejected',updatedAt:serverTimestamp()})}
  async function cancel(request:FriendRequest){guard();await runTransaction(ref(getFaithDb(),'friendRequests/'+request.id),current=>current?.from===uid&&current.status==='pending'?null:undefined)}
- async function unfriend(target:string){guard();const changes:Record<string,null>={};for(const r of requests.filter(r=>r.from===target||r.to===target))changes['friendRequests/'+r.id]=null;for(const g of current.groups)if(g.members?.[target])changes['users/'+uid+'/friendGroups/'+g.id+'/members/'+target]=null;await update(ref(getFaithDb()),changes)}
+ async function unfriend(target:string){guard();const changes:Record<string,null>={};for(const r of requests.filter(r=>r.from===target||r.to===target))changes['friendRequests/'+r.id]=null;for(const g of current.groups)if(g.members?.[target]){changes['users/'+uid+'/friendGroups/'+g.id+'/members/'+target]=null;changes['friendGroupAccess/'+target+'/'+uid+'/'+g.id]=null;}await update(ref(getFaithDb()),changes)}
  async function createGroup(value:string){guard();const title=value.trim();if(!title||title.length>30)throw Error('그룹 이름은 1~30자로 입력해주세요.');if(current.groups.some(g=>g.name===title))throw Error('같은 이름의 그룹이 있습니다.');await set(push(ref(getFaithDb(),'users/'+uid+'/friendGroups')),{name:title,createdAt:serverTimestamp()})}
  async function renameGroup(group:FriendGroup,value:string){guard();const title=value.trim();if(!title||title.length>30)throw Error('그룹 이름은 1~30자로 입력해주세요.');if(current.groups.some(g=>g.id!==group.id&&g.name===title))throw Error('같은 이름의 그룹이 있습니다.');await set(ref(getFaithDb(),'users/'+uid+'/friendGroups/'+group.id+'/name'),title)}
- async function deleteGroup(id:string){guard();await remove(ref(getFaithDb(),'users/'+uid+'/friendGroups/'+id))}
- async function toggleMember(group:FriendGroup,friend:string){guard();await set(ref(getFaithDb(),'users/'+uid+'/friendGroups/'+group.id+'/members/'+friend),group.members?.[friend]?null:true)}
+ async function deleteGroup(id:string){guard();const group=current.groups.find(g=>g.id===id);await update(ref(getFaithDb()),{['users/'+uid+'/friendGroups/'+id]:null,...Object.fromEntries(Object.keys(group?.members||{}).map(member=>['friendGroupAccess/'+member+'/'+uid+'/'+id,null]))})}
+ async function toggleMember(group:FriendGroup,friend:string){guard();const value=group.members?.[friend]?null:true;await update(ref(getFaithDb()),{['users/'+uid+'/friendGroups/'+group.id+'/members/'+friend]:value,['friendGroupAccess/'+friend+'/'+uid+'/'+group.id]:value})}
  async function markRead(request:FriendRequest){guard();await set(ref(getFaithDb(),'users/'+uid+'/friendNotificationReads/'+request.id),request.updatedAt)}
  return{uid,error,retry:()=>setRetryKey(n=>n+1),loaded:!uid||current.ready===15,requests,friends,groups:current.groups,notices,unread:notices.filter(r=>(current.reads[r.id]||0)<r.updatedAt),relationship,send,respond,cancel,unfriend,createGroup,renameGroup,deleteGroup,toggleMember,markRead}
 }

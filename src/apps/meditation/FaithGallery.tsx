@@ -5,8 +5,8 @@ import './FaithGallery.css'
 import {groupGalleryDates,galleryDateLabel,galleryPinTime,type GalleryPins} from './galleryDates'
 
 type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string; selectedDate?:string;createdAt?:string;audience?:string;ownerUid?:string;authorUid?:string }
-export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry,pins={} }: {
-  pins?:GalleryPins;loading?:boolean;error?:string;onRetry?:()=>void;
+export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry,pins={},groupLabels={},managedGroups=false }: {
+  groupLabels?:Record<string,string>;managedGroups?:boolean;pins?:GalleryPins;loading?:boolean;error?:string;onRetry?:()=>void;
   renderAuthor?:(photo:T)=>ReactNode; photos: T[]; groups: string[]; selectedGroup: string; onSelectGroup: (group: string) => void
   onAddGroup: (group: string) => void; header: ReactNode; renderDetail: (photo: T, close: () => void) => ReactNode
   limit: number; sentinelRef: Ref<HTMLDivElement>; view?: 'public' | 'mine'; onViewChange?: (view: 'public' | 'mine') => void
@@ -18,10 +18,10 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
   const [name, setName] = useState('')
   const dialog = useRef<HTMLDialogElement>(null)
   const photo = photos.find(item => (item.publicId || item.id) === opened)
-  const filtered = useMemo(()=>photos.filter(item => !selectedGroup || normalizeFeedGroup(item.groupName) === selectedGroup),[photos,selectedGroup])
+  const filtered = useMemo(()=>photos.filter(item => managedGroups || !selectedGroup || normalizeFeedGroup(item.groupName) === selectedGroup),[photos,selectedGroup,managedGroups])
   const dateGroups=useMemo(()=>groupGalleryDates(filtered,limit,pins),[filtered,limit,pins])
   const visiblePhotos=useMemo(()=>dateGroups.flatMap(group=>group.photos),[dateGroups])
-  const allGroups = [...new Set([DEFAULT_FEED_GROUP, ...groups.map(normalizeFeedGroup), ...photos.map(item => normalizeFeedGroup(item.groupName))])]
+  const allGroups = managedGroups?groups:[...new Set([DEFAULT_FEED_GROUP, ...groups.map(normalizeFeedGroup), ...photos.map(item => normalizeFeedGroup(item.groupName))])]
   const close = () => { dialog.current?.close(); setOpened('') }
   useEffect(() => {
     if (photo && !dialog.current?.open) dialog.current?.showModal()
@@ -38,14 +38,14 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
       
       {onViewChange && <button type="button" className="faith-book-spine" aria-pressed={view === 'mine'} onClick={() => onViewChange('mine')}><span className="faith-group-avatar"><UserRound aria-hidden="true" /></span><span className="faith-group-label">내 글</span></button>}
       {['', ...allGroups].map(group => <button type="button" key={group} className="faith-book-spine" aria-pressed={view === 'public' && selectedGroup === group}
-        onClick={() => { onViewChange?.('public'); onSelectGroup(group) }}><span className="faith-group-avatar">{group ? <FolderHeart aria-hidden="true" /> : <Images aria-hidden="true" />}</span><span className="faith-group-label">{group || '공개 피드'}</span></button>)}
+        onClick={() => { onViewChange?.('public'); onSelectGroup(group) }}><span className="faith-group-avatar">{group ? <FolderHeart aria-hidden="true" /> : <Images aria-hidden="true" />}</span><span className="faith-group-label">{group ? groupLabels[group]||group : '전체 공개'}</span></button>)}
       <button type="button" className="faith-group-add" aria-label="피드 그룹 추가" title="피드 그룹 추가" onClick={() => setAdding(!adding)}><Plus aria-hidden="true" /></button>
     </nav>
     </aside>
     <div className="faith-gallery-body">
       {header}
       {adding && <form className="faith-group-form" onSubmit={event => { event.preventDefault(); if (!name.trim()) return; onViewChange?.('public'); onAddGroup(normalizeFeedGroup(name)); setName(''); setAdding(false) }}>
-        <label>공개 그룹 이름<input autoFocus maxLength={40} value={name} onChange={event => setName(event.target.value)} /></label>
+        <label>{managedGroups?'친구 그룹 이름':'공개 그룹 이름'}<input autoFocus maxLength={managedGroups?30:40} value={name} onChange={event => setName(event.target.value)} /></label>
         <button type="submit">추가</button><button type="button" onClick={() => setAdding(false)}>취소</button>
       </form>}
       {error&&<p role="alert" className="faith-gallery-empty">{error} <button type="button" onClick={onRetry}>다시 불러오기</button></p>}

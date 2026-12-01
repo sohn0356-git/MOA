@@ -1,3 +1,4 @@
+import {useGroupFeed,groupFeedKey} from './useGroupFeed'
 import {SharedDevotionCaption,sharedReadingDate} from './SharedDevotionCaption'
 import {CommentComposer} from '../../components/CommentComposer'
 import {publishFaithActivity} from './publishFaithActivity'
@@ -100,6 +101,7 @@ type ScriptureCache = {
 }
 
 type MeditationEntry = {
+ groupId?:string;
   authorPixelAvatar?:AvatarProfile
   photoUrl?:string
   photoStoragePath?:string
@@ -126,6 +128,7 @@ type MeditationEntry = {
 }
 
 type CrossPhoto = {
+ groupId?:string;groupKey?:string;
   authorPixelAvatar?:AvatarProfile
   audience?: Audience
   groupName?: string
@@ -1246,10 +1249,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
    return scriptureLanguageOptions.filter(o=>next.includes(o.id)).map(o=>o.id)
   })}
   const composerOwner = useRef('')
+  const [groupId,setGroupId]=useState('')
   const [groupName, setGroupName] = useState(DEFAULT_FEED_GROUP)
   const [feedScope, setFeedScope] = useState<'public' | 'mine'>('public')
   const [selectedFeedGroup, setSelectedFeedGroup] = useState('')
-  const [savedGroups, setSavedGroups] = useState<string[]>([])
   const [mind, setMind] = useState('')
   const [devotionImage, setDevotionImage] = useState('')
   const [isDevotionImagePreparing, setIsDevotionImagePreparing] = useState(false)
@@ -1362,6 +1365,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const authorName = activeIdentity?.displayName || currentProfile.displayName
   const authorAvatarUrl = activeIdentity ? '' : currentProfile.avatarUrl
   const social=useFaithConnections(currentUser?.uid||'',authorName)
+  const groupFeed=useGroupFeed(currentUser?.uid||'',social.friends,social.groups)
   const notificationPreferences=useNotificationPreferences(currentUser?.uid||'')
   const canSave = devotionView === 'edit' ? Boolean(mind.trim() || apply.trim() || prayerText.trim()) : Boolean(mind.trim())
   const mindCharacterCount = getCharacterCount(mind)
@@ -1375,25 +1379,15 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     entryId: devotionView === 'edit' ? selectedEntryId : '',
     source: devotionView === 'edit' && editingEntry ? { ...editingEntry } : undefined,
     values: {
-      mind, apply, prayer: prayerText, audience, bookmarked, crossImage: devotionImage, selectedDate, selectedVerseNumbers,
+      groupId,mind, apply, prayer: prayerText, audience, bookmarked, crossImage: devotionImage, selectedDate, selectedVerseNumbers,
       reference: devotionView === 'edit' ? editingEntry?.reference || plan.reference : plan.reference,
       theme: devotionView === 'edit' ? editingEntry?.theme || plan.theme : plan.theme,
       verseText: selectedVerseNumbers.length ? selectedVerseText : editingEntry?.verseText || '', groupName,
     },
   }, isDevotionImagePreparing)
   useEffect(() => {
-    try {
-      const stored = JSON.parse(localStorage.getItem('moa.faith.feedGroups:' + draftOwner) || '[]')
-      setSavedGroups(Array.isArray(stored) ? stored.filter((item): item is string => typeof item === 'string').map(normalizeFeedGroup) : [])
-    } catch { setSavedGroups([]) }
-    setSelectedFeedGroup(''); setFeedScope('public')
-  }, [draftOwner])
-  function addFeedGroup(name: string) {
-    const next = [...new Set([...savedGroups, normalizeFeedGroup(name)])]
-    try { localStorage.setItem('moa.faith.feedGroups:' + draftOwner, JSON.stringify(next)) }
-    catch { setErrorMessage('그룹 목록을 이 기기에 저장하지 못했습니다.') }
-    setSavedGroups(next); setSelectedFeedGroup(normalizeFeedGroup(name)); setVisibleFeedCount(8)
-  }
+    setSelectedFeedGroup('');setFeedScope('public')
+  },[draftOwner])
   function restoreDraft(record: DevotionDraft) {
     if (record.owner !== draftOwner) return
     const source = entries.find(entry => entry.id === record.entryId) || record.source as MeditationEntry | undefined
@@ -1408,7 +1402,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     setSelectedDate(values.selectedDate); setSelectedVerseNumbers(values.selectedVerseNumbers)
     setMind(values.mind); setApply(values.apply); setPrayerText(values.prayer)
     setDevotionImage(values.crossImage); setIsDevotionImagePreparing(false)
-    setAudience(values.audience); setBookmarked(values.bookmarked); setGroupName(values.groupName)
+    setGroupId(values.groupId||'');setAudience(values.audience); setBookmarked(values.bookmarked); setGroupName(values.groupName)
     setErrorMessage(''); setStatusMessage('임시저장한 묵상을 복원했습니다.')
     setActiveTab('devotion'); setDevotionView(record.mode)
   }
@@ -1444,10 +1438,11 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const standaloneProfilePhotos=crossPhotos.filter(photo=>!photo.sourceEntryId||!entries.some(entry=>entry.id===photo.sourceEntryId))
   const ownFeedPhotos = useMemo(() => buildPersonalFeed([...publicCrossPhotos, ...crossPhotos], entries, currentUser?.uid), [publicCrossPhotos, crossPhotos, entries, currentUser?.uid])
   const feedPins=useFeedPins(currentUser?.uid||'')
-  const galleryPhotos: CrossPhoto[] = feedScope === 'mine' ? ownFeedPhotos : publicCrossPhotos
-  const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount,feedPins.pins).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount,feedPins.pins])
+  const selectedPrivateGroup=groupFeed.groups.find(g=>g.key===selectedFeedGroup)
+  const galleryPhotos: CrossPhoto[] = feedScope==='mine'?ownFeedPhotos:selectedPrivateGroup?[...groupFeed.photos,...ownFeedPhotos.map(p=>({...p,groupKey:groupFeedKey(currentUser?.uid||'',p.groupId||'')}))].filter(p=>p.audience==='group'&&p.groupKey===selectedPrivateGroup.key):selectedFeedGroup?[]:publicCrossPhotos
+  const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!!selectedPrivateGroup||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount,feedPins.pins).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount,feedPins.pins])
   const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...visibleGalleryPhotos],currentUser?.uid||'')
-  const publicGroupNames = [...new Set([...savedGroups.map(normalizeFeedGroup), ...publicCrossPhotos.map(photo => normalizeFeedGroup(photo.groupName))])]
+  const publicGroupNames = groupFeed.groups.map(g=>g.key)
   const selectedProfilePhoto = crossPhotos.find((photo) => photo.id === selectedProfilePhotoId) ?? null
   const selectedFeedPhoto = publicCrossPhotos.find((photo) => (photo.publicId ?? photo.id) === selectedFeedPhotoId) ?? null
   const editingFeedPhoto = galleryPhotos.find((photo) => (photo.publicId ?? photo.id) === editingFeedPhotoId) ?? null
@@ -1928,14 +1923,14 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   function startWriting() {
     setSavedVerseQuote(liveSelectedVerseText)
     draftStore.activate(); composerOwner.current = draftOwner
-    setGroupName(selectedFeedGroup || DEFAULT_FEED_GROUP)
+    setGroupName(DEFAULT_FEED_GROUP);setGroupId(selectedPrivateGroup?.owner===currentUser?.uid?selectedPrivateGroup?.id||'':'')
     setEditingEntry(null)
     setDevotionImage('')
     setIsDevotionImagePreparing(false)
     setMind('')
     setApply('')
     setPrayerText('')
-    setAudience('public')
+    setAudience(selectedPrivateGroup?.owner===currentUser?.uid?'group':'public')
     setBookmarked(false)
     setDevotionView('write')
     requestAnimationFrame(()=>{const editor=document.getElementById('write-title');editor?.scrollIntoView?.({block:'start'});editor?.focus({preventScroll:true})})
@@ -1963,7 +1958,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     setMind(draft.mind)
     setApply(draft.apply)
     setPrayerText(draft.prayer ?? '')
-    setAudience(draft.audience)
+    setGroupId(draft.groupId||'');setAudience(draft.audience)
     setBookmarked(Boolean(draft.bookmarked))
     setDevotionView('edit')
     requestAnimationFrame(() => {
@@ -1998,13 +1993,14 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
   async function ownAvatarSnapshot(uid:string){try{const snapshot=await get(ref(getRealtimeDb(),'sanctuary/avatars/'+uid));return snapshot.val()?normalizeAvatar(snapshot.val()):undefined}catch{return undefined}}
   async function handleSaveEntry() {
-    if (audience === 'public' && !currentUser) { setErrorMessage('피드에 올리려면 먼저 로그인해주세요.'); return }
+    if(audience==='group'&&!social.groups.some(g=>g.id===groupId)){setErrorMessage('공유할 친구 그룹을 선택해주세요.');return}
+    if (audience !== 'private' && !currentUser) { setErrorMessage('피드에 올리려면 먼저 로그인해주세요.'); return }
     if (!canSave || isSaving || isDevotionImagePreparing || activityBusy) {
       return
     }
 
     const entry: MeditationEntry = {
-      groupName: normalizeFeedGroup(groupName),
+      groupId:audience==='group'?groupId:'',groupName:audience==='group'?(social.groups.find(g=>g.id===groupId)?.name||''):normalizeFeedGroup(groupName),
       ...(isDevotionImage(devotionImage) ? { crossImage: devotionImage } : {}),
       id: createLocalId(),
       apply: apply.trim(),
@@ -2049,7 +2045,6 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
       if ((getFirebaseAuth().currentUser?.uid || 'guest') !== draftOwner) return
       draftStore.clear()
-      addFeedGroup(groupName)
       setMind('')
       setApply('')
       setPrayerText('')
@@ -2065,14 +2060,15 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   }
 
   async function handleUpdateEntry() {
-    if (audience === 'public' && !currentUser) { setErrorMessage('피드에 올리려면 먼저 로그인해주세요.'); return }
+    if(audience==='group'&&!social.groups.some(g=>g.id===groupId)){setErrorMessage('공유할 친구 그룹을 선택해주세요.');return}
+    if (audience !== 'private' && !currentUser) { setErrorMessage('피드에 올리려면 먼저 로그인해주세요.'); return }
     if (!selectedEntry || !canSave || isSaving || isDevotionImagePreparing) {
       return
     }
 
     const updatedEntry: MeditationEntry = {
       ...selectedEntry,
-      groupName: normalizeFeedGroup(groupName),
+      groupId:audience==='group'?groupId:'',groupName:audience==='group'?(social.groups.find(g=>g.id===groupId)?.name||''):normalizeFeedGroup(groupName),
       crossImage: isDevotionImage(devotionImage) ? devotionImage : '',
       apply: apply.trim(),
       audience,
@@ -2101,7 +2097,6 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
       if ((getFirebaseAuth().currentUser?.uid || 'guest') !== draftOwner) return
       draftStore.clear()
-      addFeedGroup(groupName)
       setEntries(current => current.map(entry => entry.id === updatedEntry.id ? updatedEntry : entry))
       setEditingEntry(null)
       setSelectedEntryId(updatedEntry.id)
@@ -2178,7 +2173,6 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       await persistSharedDevotion(currentUser.uid,entry,{...entry,id:null,createdAtMs:serverTimestamp()},async id=>(await get(ref(getRealtimeDb(),getPublicCrossPhotosPath()+'/'+id))).val(),updates=>update(ref(getRealtimeDb()),updates))
       setNowMs(Date.now())
       setCrossUploadState((state) => ({ ...state, metrics: { ...state.metrics, saveMs: performance.now() - saveStart }, percent: 100, stage: 'success' }))
-      addFeedGroup(groupName)
       setCrossCaption('')
       setCrossFile(null)
       setCrossPreviewUrl('')
@@ -2349,7 +2343,6 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       }
 
       await update(ref(getRealtimeDb()), updates)
-      addFeedGroup(editingPhotoGroup)
       setEditingPhotoUploadState((state) => ({ ...state, percent: 100, stage: 'success' }))
       setEditingPhotoFile(null)
       setEditingPhotoPreviewUrl('')
@@ -2795,7 +2788,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                   <span>짧은 문장</span>
                   <textarea maxLength={80} rows={4} value={crossCaption} onChange={(event) => setCrossCaption(event.target.value)} />
                 </label>
-                <label className="faith-field"><span>공개 그룹</span><input list="faith-feed-group-options" maxLength={40} value={groupName} onChange={event => setGroupName(event.target.value)} placeholder="전체 공개" /><datalist id="faith-feed-group-options">{[...new Set([DEFAULT_FEED_GROUP, ...savedGroups, ...publicCrossPhotos.map(photo => normalizeFeedGroup(photo.groupName))])].map(group => <option key={group} value={group} />)}</datalist></label><p className="faith-helper">공개 사진을 함께 모아볼 그룹을 선택하거나 새 이름을 입력하세요.</p>
+
                 <button className="faith-primary" disabled={!canUploadPhoto || !crossFile || isPhotoUploading} type="button" onClick={() => void handlePhotoUpload()}>
                   {isPhotoUploading ? '업로드 중' : '피드에 올리기'}
                 </button>
@@ -2808,9 +2801,9 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
               </section>
             ) : (
               <>
-                <FaithGallery pins={feedPins.pins} loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
+                <FaithGallery pins={feedPins.pins} loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={selectedPrivateGroup?groupFeed.error:feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} groupLabels={Object.fromEntries(groupFeed.groups.map(g=>[g.key,g.label]))} managedGroups selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
                   view={feedScope} onViewChange={scope => { setFeedScope(scope); setVisibleFeedCount(8) }}
-                  onSelectGroup={group => { setSelectedFeedGroup(group); setVisibleFeedCount(8) }} onAddGroup={addFeedGroup}
+                  onSelectGroup={group => { setSelectedFeedGroup(group); setVisibleFeedCount(8) }} onAddGroup={name=>{void social.createGroup(name).catch(()=>setErrorMessage('그룹을 만들지 못했습니다. 친구 탭에서 다시 시도해주세요.'))}}
                   limit={visibleFeedCount} sentinelRef={feedLoadMoreRef} header={<>                <section className="faith-youtube-section" aria-labelledby="lunch-praise-title">
                   <div className="faith-section-head">
                     <h3 id="lunch-praise-title">하루의 시작 · 오늘의 찬송 추천</h3>
@@ -2880,7 +2873,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                               }}
                             />
                             {canUploadPhoto&&feedPins.error&&(!feedPins.errorId||feedPins.errorId===photoKey)?<p className="faith-pin-error" role="alert">{feedPins.error}</p>:null}
-                            {photo.sourceType === 'devotion' ? <p className="faith-muted">{photo.audience && photo.audience !== 'public' ? '나만 보기 묵상' : '공유 묵상'} · {formatDateLabel(photo.selectedDate)}</p> : null}
+                            {photo.sourceType === 'devotion' ? <p className="faith-muted">{photo.audience==='group'?'친구 그룹 묵상':photo.audience && photo.audience !== 'public' ? '나만 보기 묵상' : '공유 묵상'} · {formatDateLabel(photo.selectedDate)}</p> : null}
                             {photo.sourceType === 'devotion' && currentUser && photo.ownerUid === currentUser.uid ? (
                               <button className="faith-outline-button" type="button" onClick={() => { close(); void openSharedDevotionEditor(photo) }}>
                                 <Icon name="edit" />{photo.imageUrl ? '묵상 사진 변경 · 묵상 수정' : '묵상 사진 추가 · 묵상 수정'}
@@ -2896,7 +2889,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                                 }} />
                             ) : null}
                             {photo.imageUrl ? <div className="faith-photo-frame">
-                              
+
                                 <img alt={photo.sourceType === 'devotion' ? '묵상에 첨부한 사진' : photo.caption || '오늘의 묵상 사진'} src={photo.imageUrl} style={{ objectPosition: photo.objectPosition ?? '50% 50%' }} />
                             </div> : null}
                             {photo.caption ? photo.sourceType==='devotion'?<SharedDevotionCaption key={photoKey} text={photo.caption} onRead={sharedReadingDate(photo.selectedDate)?()=>{
@@ -2927,7 +2920,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                         )
 }}
                 />
-                {canUploadPhoto&&<button aria-label="묵상 사진 올리기" className="faith-photo-fab" type="button" onClick={() => { setGroupName(selectedFeedGroup || DEFAULT_FEED_GROUP); setFeedView('write') }}>
+                {canUploadPhoto&&<button aria-label="묵상 사진 올리기" className="faith-photo-fab" type="button" onClick={() => { setGroupName(DEFAULT_FEED_GROUP);setGroupId(selectedPrivateGroup?.owner===currentUser?.uid?selectedPrivateGroup?.id||'':''); setFeedView('write') }}>
                   <Icon name="photo" />
                 </button>}
               </>
@@ -3059,14 +3052,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                     <em aria-live="polite">{mindCharacterCount.toLocaleString('ko-KR')}자</em>
                   </div>
                 </label>
-                <label className="faith-field"><span>공개 그룹</span><input list="faith-feed-group-options" maxLength={40} value={groupName} onChange={event => setGroupName(event.target.value)} placeholder="전체 공개" /><datalist id="faith-feed-group-options">{[...new Set([DEFAULT_FEED_GROUP, ...savedGroups, ...publicCrossPhotos.map(photo => normalizeFeedGroup(photo.groupName))])].map(group => <option key={group} value={group} />)}</datalist></label><p className="faith-helper">공개 글에 지정한 그룹은 다른 사용자도 선택할 수 있어요. 나만 보기 묵상은 내 글에만 표시됩니다.</p>
                 {canUploadPhoto?<DevotionImagePicker value={devotionImage} onChange={setDevotionImage} onBusyChange={setIsDevotionImagePreparing} disabled={isSaving}/>:<DevotionImage value={devotionImage}/>}
-                <div className="faith-segment" aria-label="공개 범위">
-                  {(['private', 'public'] as Audience[]).map((item) => (
-                    <button aria-pressed={audience === item} key={item} type="button" onClick={() => setAudience(item)}>{getAudienceLabel(item)}</button>
-                  ))}
-                </div>
-                <p className="faith-helper">{audience === 'public' ? '전체 공개 묵상은 피드에 게시됩니다. 공유하려면 로그인이 필요합니다.' : '이 묵상은 피드에 게시되지 않습니다.'}</p>
+                <label className="faith-field"><span>공개 범위</span><select aria-label="묵상 공개 범위" value={audience==='group'?'group:'+groupId:audience} onChange={event=>{const value=event.target.value;if(value.startsWith('group:')){setAudience('group');setGroupId(value.slice(6))}else{setAudience(value as Audience);setGroupId('')}}}>
+                  <option value="private">나만 보기</option><option value="public">전체 공개</option>{social.groups.map(group=><option key={group.id} value={'group:'+group.id}>{group.name}</option>)}
+                </select></label><p className="faith-helper">{audience==='group'?'선택한 그룹에 등록된 친구에게만 보입니다.':audience==='public'?'전체 공개 피드에 게시됩니다.':'나만 볼 수 있습니다.'}</p>
                 <button className="faith-primary" disabled={!canSave || isSaving || isDevotionImagePreparing || activityBusy} type="button" onClick={() => void (devotionView === 'edit' ? handleUpdateEntry() : handleSaveEntry())}>
                   {isSaving ? '저장 중' : audience === 'public' ? '저장하고 피드에 공유' : '저장'}
                 </button>

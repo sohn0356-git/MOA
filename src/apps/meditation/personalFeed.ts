@@ -2,7 +2,7 @@ import { devotionShareId, getDevotionCaption, type ShareableDevotion } from './d
 import { normalizeFeedGroup } from './feedGroups'
 import { isDevotionImage } from './devotionImage'
 export type FeedPhoto = {
-  id: string; publicId?: string; ownerUid?: string; authorUid?: string; authorName?: string; authorAvatarUrl?: string
+  groupId?:string;groupKey?:string;id: string; publicId?: string; ownerUid?: string; authorUid?: string; authorName?: string; authorAvatarUrl?: string
   activityId?: string; sourceType?: 'devotion'; sourceEntryId?: string; audience?: 'public' | 'private' | 'group'
   imageUrl: string; caption: string; createdAt: string; selectedDate: string; storagePath: string; groupName?: string
 }
@@ -18,7 +18,7 @@ export function buildPersonalFeed(photos: FeedPhoto[], entries: Entry[], uid?: s
     result.set(id, {
       id, publicId: id, ownerUid: uid, authorUid: uid, authorName: entry.authorName, authorAvatarUrl: entry.authorAvatarUrl,
       activityId: entry.activityId, sourceType: 'devotion', sourceEntryId: entry.id, audience: entry.audience,
-      groupName: normalizeFeedGroup(entry.groupName), imageUrl: isDevotionImage(entry.crossImage) ? entry.crossImage : entry.photoUrl || '',
+      groupId:entry.groupId,groupName: normalizeFeedGroup(entry.groupName), imageUrl: isDevotionImage(entry.crossImage) ? entry.crossImage : entry.photoUrl || '',
       caption: getDevotionCaption(entry), createdAt: entry.createdAt, selectedDate: entry.selectedDate, storagePath: entry.photoStoragePath||'',
       ...(entry.authorPixelAvatar?{authorPixelAvatar:entry.authorPixelAvatar}:{}),
     })

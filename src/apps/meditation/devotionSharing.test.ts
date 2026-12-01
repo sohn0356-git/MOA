@@ -56,3 +56,12 @@ it('saves an uploaded AI photo in personal meditations and the public feed atomi
  expect(updates['crossPhotos/devotion_ai01_photo/storagePath']).toBe(photo.photoStoragePath)
  expect(Object.keys(updates).some(k=>k.includes('expiresAt'))).toBe(false)
 })
+it('stores a restricted group only on the owner source and withdraws its old public projection',async()=>{
+ const commit=vi.fn().mockResolvedValue(undefined)
+ const grouped={...entry,audience:'group' as const,groupId:'family'}
+ await persistSharedDevotion('owner',grouped,{...grouped,id:null},async()=>({createdAt:'old'}),commit)
+ const patch=commit.mock.calls[0][0]
+ expect(patch['users/owner/meditationEntries/entry1'].groupId).toBe('family')
+ expect(patch['crossPhotos/devotion_owner_entry1']).toBeNull()
+ expect(Object.keys(patch)).toHaveLength(2)
+})

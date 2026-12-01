@@ -56,3 +56,7 @@ it('opens slightly zoomed into the village and lets mouse dragging move the map 
  const pointer=(type:string,x:number,y:number)=>{const event=new Event(type,{bubbles:true,cancelable:true});Object.assign(event,{pointerType:'mouse',pointerId:1,button:0,clientX:x,clientY:y});fireEvent(type==='pointerdown'?viewport:window,event)}
  pointer('pointerdown',100,100);pointer('pointermove',70,80);expect(viewport.scrollLeft).toBe(130);expect(viewport.scrollTop).toBe(120);pointer('pointerup',70,80);fireEvent.click(screen.getByRole('button',{name:'나 아바타'}));expect(screen.queryByRole('status')).toBeNull()
 })
+it('places group creation beside the garden tabs',()=>{
+ const add=vi.fn();render(<FriendGarden uid="me" friends={[]} groups={[{id:'g',name:'가족',createdAt:1}]} onAddGroup={add}/>);
+ const button=screen.getByRole('button',{name:'친구 그룹 추가'});expect(button.closest('.garden-groups')).not.toBeNull();fireEvent.click(button);expect(add).toHaveBeenCalledOnce();expect(screen.getByRole('tab',{name:'가족'})).toBeVisible()
+})

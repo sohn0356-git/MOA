@@ -3,7 +3,7 @@ import { normalizeDevotionFields } from './devotionEditing'
 import { normalizeFeedGroup } from './feedGroups'
 import { BEFORE_APP_UPDATE } from '../../lib/appUpdateProtocol'
 
-export type DraftValues = ReturnType<typeof normalizeDevotionFields> & { groupName: string }
+export type DraftValues = ReturnType<typeof normalizeDevotionFields> & { groupName: string;groupId?:string }
 export type DevotionDraft = { version: 1; id: string; tab: string; owner: string; updatedAt: number; mode: 'write' | 'edit'; entryId: string; source?: Record<string, unknown>; values: DraftValues }
 export type DraftContent = Pick<DevotionDraft, 'mode' | 'entryId' | 'source' | 'values'>
 export const DEVOTION_DRAFT_PREFIX = 'moa.faith.devotionDraft.v1:'
@@ -21,7 +21,7 @@ export function parseDevotionDraft(raw: string | null, owner: string): DevotionD
   try {
     const d = JSON.parse(raw || 'null')
     if (!d || d.version !== 1 || d.owner !== owner || typeof d.id !== 'string' || typeof d.tab !== 'string' || !Number.isFinite(d.updatedAt) || !['write', 'edit'].includes(d.mode) || !d.values || typeof d.values !== 'object') return null
-    const values = { ...normalizeDevotionFields(d.values, new Date().toISOString().slice(0, 10)), groupName: normalizeFeedGroup(d.values.groupName) }
+    const values = { ...normalizeDevotionFields(d.values, new Date().toISOString().slice(0, 10)), groupId:typeof d.values.groupId==='string'?d.values.groupId:'', groupName: normalizeFeedGroup(d.values.groupName) }
     const result: DevotionDraft = { version: 1, id: d.id, tab: d.tab, owner, updatedAt: d.updatedAt, mode: d.mode, entryId: typeof d.entryId === 'string' ? d.entryId : '', source: d.source && typeof d.source === 'object' ? d.source : undefined, values }
     return hasDraftContent(result) ? result : null
   } catch { return null }
