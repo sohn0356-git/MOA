@@ -87,3 +87,17 @@ console.log('Daily verse regression passed: canonical book identity, date path, 
  assert.deepEqual(kst,['23:45','23:50','23:55','00:00','00:05','00:10','00:15'])
  console.log('Daily schedule: seven 5-minute midnight attempts in KST plus hourly recovery passed.')
 }
+
+{
+ const h=harness()
+ h.context.fetch=async url=>url.includes('getbible.net')?{ok:false,status:403}:{ok:true,json:async()=>({translation_id:'web',verses:[{book_name:'Song of Solomon',chapter:1,verse:1,text:'fallback one'},{book_name:'Song of Solomon',chapter:1,verse:2,text:'fallback two'}]})}
+ const verses=await h.api.fetchGetBibleVerses('en',h.range)
+ assert.equal(verses.length,2);assert.equal(verses[0].text,'fallback one')
+ h.context.fetch=async url=>url.includes('getbible.net')?{ok:false,status:403}:{ok:true,json:async()=>({translation_id:'kjv',verses:[{book_name:'Genesis',chapter:1,verse:1,text:'wrong book'}]})}
+ await assert.rejects(h.api.fetchGetBibleVerses('en',h.range),/mismatch/)
+ console.log('Translation backup: WEB source succeeds after API denial; wrong book/translation is rejected.')
+}
+{
+ const workflow=await readFile(new URL('../.github/workflows/daily-verse.yml',import.meta.url),'utf8')
+ assert.match(workflow,/ref: main/);assert.match(workflow,/git rebase origin\/main/);assert.doesNotMatch(workflow,/git push.*--force/)
+}

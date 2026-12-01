@@ -259,6 +259,32 @@ async function mergeScriptureCache(language, range, verses, translation) {
   await writeFile(getScriptureBookPath(book, language), `${JSON.stringify(cache, null, 2)}\n`)
 }
 
+async function fetchTranslationSource(language, range) {
+  const translation=GETBIBLE_TRANSLATIONS[language]
+  try {
+    const response=await fetch(`https://api.getbible.net/v2/${translation.key}.json`,{signal:AbortSignal.timeout(REQUEST_TIMEOUT_MS)})
+    if(!response.ok)throw Error(`getBible HTTP ${response.status}`)
+    return await response.json()
+  } catch(primaryError) {
+    if(language==='en') {
+      const p=getRangeParts(range),name=GETBIBLE_BOOK_NAMES[range[0]]
+      const reference=`${name} ${p.startChapter}:${p.startVerse}-${p.endChapter}:${p.endVerse}`
+      const response=await fetch(`https://bible-api.com/${encodeURIComponent(reference)}?translation=web`,{signal:AbortSignal.timeout(REQUEST_TIMEOUT_MS)})
+      if(!response.ok)throw primaryError
+      const data=await response.json(),normalize=value=>String(value).toLowerCase().replace(/[^a-z0-9]/g,'').replace('songofsolomon','songofsongs')
+      if(data.translation_id!=='web'||!data.verses?.length||data.verses.some(v=>normalize(v.book_name)!==normalize(name)))throw Error('WEB fallback book/translation mismatch')
+      const chapters=new Map()
+      for(const v of data.verses){const chapter=Number(v.chapter);if(!chapters.has(chapter))chapters.set(chapter,[]);chapters.get(chapter).push({verse:Number(v.verse),text:v.text})}
+      return {books:[{nr:Object.keys(BOOK_SLUGS).indexOf(range[0])+1,name,chapters:[...chapters].map(([chapter,verses])=>({chapter,verses}))}]}
+    }
+    const response=await fetch('https://raw.githubusercontent.com/scrollmapper/bible_databases/master/formats/json/JapBungo.json',{signal:AbortSignal.timeout(REQUEST_TIMEOUT_MS)})
+    if(!response.ok)throw primaryError
+    const data=await response.json()
+    if(!data.translation?.startsWith('JapBungo:')||data.books?.length!==66)throw Error('Japanese fallback canonical book order/translation mismatch')
+    return {books:data.books.map((book,index)=>({...book,nr:index+1}))}
+  }
+}
+
 async function fetchGetBibleVerses(language, range) {
   const [book] = range
   const parts = getRangeParts(range)
@@ -269,15 +295,7 @@ async function fetchGetBibleVerses(language, range) {
     throw new Error(`Unsupported scripture source for ${language} ${book}.`)
   }
 
-  const response = await fetch(`https://api.getbible.net/v2/${translation.key}.json`, {
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-  })
-
-  if (!response.ok) {
-    throw new Error(`getBible ${translation.key} request failed with HTTP ${response.status}.`)
-  }
-
-  const data = await response.json()
+  const data = await fetchTranslationSource(language, range)
   // getBible names vary by translation (Song of Songs / Song of Solomon).
   // Canonical book numbers are stable across translations.
   const bookNumber = Object.keys(BOOK_SLUGS).indexOf(book) + 1

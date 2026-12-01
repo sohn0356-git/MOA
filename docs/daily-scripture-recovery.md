@@ -30,3 +30,18 @@ Deployment attempt 46533988527 failed because cloudbuild.googleapis.com and arti
 274 initial unit/component tests passed; focused regressions additionally cover visible-minute recovery and stopping after success. Updater regression tests validate date identity, source failure protection, per-language isolation and dated backup writing. Server-handler tests validate KST midnight, cache reads, missing-day repair, concurrent deduplication, method/date restrictions, CORS and rejecting wrong-date source HTML. App and Functions builds pass.
 
 Real Chromium at mobile width verifies Git fallback with SDK/REST unavailable, a mocked repair HTTP response, and late REST publication recovered by an online event without reloading. Korean book HTTP requests are deliberately held to prove the dated Korean payload renders independently. The mocked HTTP case tests client routing, not production function deployment. Production Korean+English rendering was separately verified without mocks.
+
+## Recurrence: 2026-12-02 in Korea
+
+At December 2, 08:00 KST (December 1, 23:00 UTC), the dated original was available but verse/2026/1202 was null. The last automatically started daily run was December 1, 05:39 UTC (14:39 KST); it saved December 1 but could not prefetch December 2/3 because their dated originals were not yet published. No later scheduled run appeared. The existing retry loop cannot run if GitHub never starts the workflow.
+
+Rerunning that old successful job restored 2 Corinthians 6:14–7:1 (six verses), but its cache push failed because the old checkout was behind main. New daily jobs explicitly check out current main, and generated cache commits fetch/rebase/retry on a concurrent push without force-pushing. A current-main run then successfully published English/Japanese caches. Firebase, raw Git and Pages snapshots were independently verified; actual production mobile Chromium rendered all six Korean verses and the English first verse.
+
+The getBible API also returned HTTP 403 from this execution environment. Translation collection now has bounded same-translation alternatives: bible-api WEB with book/translation checks, and the canonically ordered JapBungo dataset with translation/66-book checks. Existing primary-source and language-isolation tests still pass; additional tests reject an incorrect fallback book/translation. This does not replace or invent the Korean daily date/range.
+
+Independent repair was attempted again with direct API diagnostics (run 46766157076). Cloud Functions is enabled, but **Cloud Build and Artifact Registry are disabled**. Direct resource calls returned SERVICE_DISABLED, and both enable attempts returned HTTP 403, Permission denied to enable service. The deploy identity cannot change these project settings. The repair request therefore remains planned, not deployed. Project owner action is required at:
+
+- https://console.cloud.google.com/apis/library/cloudbuild.googleapis.com?project=moa-gj
+- https://console.cloud.google.com/apis/library/artifactregistry.googleapis.com?project=moa-gj
+
+The deploy workflow now verifies a real HTTP 200 with the current Korean date and nonempty verses before it can succeed. A verified direct resource API can stand in for unavailable Service Usage metadata; actual deployment/build permissions remain enforced. Until the two APIs are enabled and that endpoint check passes, hourly/midnight GitHub cron alone still cannot guarantee timely collection.
