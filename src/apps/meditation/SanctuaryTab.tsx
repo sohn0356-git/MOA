@@ -78,7 +78,7 @@ function SanctuaryExperience({member,onRead,onPrayer,scripture,chapelNotificatio
   {entered&&<>
   <div className="sanctuary-room-card">
    <div className="sanctuary-room-top"><span>고요한 본당</span><div className="sanctuary-room-actions"><button type="button" onClick={()=>{leave();setBoardOpen(false)}}>로비로</button><SanctuaryMusic/></div></div>
-   <SanctuaryScene profile={room.profile} peers={room.peers} onMotion={room.move} onPrayerBox={()=>setBoardOpen(true)} prayerCount={room.unreadCount} seat={record.seat} onSeat={seat=>save({seat})} candle={candles>0} initialPosition={record.avatarPosition} onPosition={point=>save({avatarPosition:point})}/>
+   <SanctuaryScene uid={member.uid} profile={room.profile} peers={room.peers} onMotion={room.move} onPrayerBox={()=>setBoardOpen(true)} prayerCount={room.unreadCount} seat={record.seat} onSeat={seat=>save({seat})} candle={candles>0} initialPosition={record.avatarPosition} onPosition={point=>save({avatarPosition:point})}/>
    <div className="sanctuary-room-tools"><div className="sanctuary-light-switch" role="group" aria-label="예배당 빛 분위기">
     {([{id:'dawn',label:'새벽',Icon:Sunrise},{id:'day',label:'낮',Icon:Sun},{id:'evening',label:'저녁',Icon:Moon}] as const).map(({id,label,Icon})=><button key={id} type="button" aria-pressed={record.light===id} onClick={()=>save({light:id})}><Icon size={13}/>{label}</button>)}
    </div><button className="sanctuary-tiny-candle" type="button" aria-label="촛불 켜기" data-lit={candles>0} onClick={()=>{save({candleDay:today,candles:candles+1});setNotice('마음의 촛불을 켰습니다.')}}><Flame size={14}/><span>촛불 {candles}</span></button></div>

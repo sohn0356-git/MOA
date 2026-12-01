@@ -5,8 +5,8 @@ import { PixelAvatar } from './PixelAvatar'
 import { useSanctuaryMovement } from './useSanctuaryMovement'
 import { floorPointFromScene, projectSanctuaryPoint, sanctuaryBenchDepth, sanctuaryBenches, sanctuarySeats, sanctuarySeatPoints, sanctuaryPrayerBoxPoint, sanctuarySpawn, type FloorPoint } from './sanctuaryMovement'
 import './PixelAvatar.css'
-export function SanctuaryScene({ seat, onSeat, candle = false, initialPosition = sanctuarySpawn, onPosition, onMotion, profile, peers=[], onPrayerBox, prayerCount=0 }: {
- seat:number; onSeat?:(seat:number)=>void; candle?:boolean; initialPosition?:FloorPoint; onPosition?:(point:FloorPoint,facing:number)=>void; onMotion?:(point:FloorPoint,facing:number,moving:boolean,pose?:AvatarPose)=>void; onPrayerBox?:()=>void; prayerCount?:number; profile?:AvatarProfile; peers?:RoomPresence[]
+export function SanctuaryScene({ uid,seat, onSeat, candle = false, initialPosition = sanctuarySpawn, onPosition, onMotion, profile, peers=[], onPrayerBox, prayerCount=0 }: {
+ uid?:string;seat:number; onSeat?:(seat:number)=>void; candle?:boolean; initialPosition?:FloorPoint; onPosition?:(point:FloorPoint,facing:number)=>void; onMotion?:(point:FloorPoint,facing:number,moving:boolean,pose?:AvatarPose)=>void; onPrayerBox?:()=>void; prayerCount?:number; profile?:AvatarProfile; peers?:RoomPresence[]
 }) {
  const id=useId().replace(/:/g,'')
  const svg=useRef<SVGSVGElement>(null)
@@ -76,13 +76,13 @@ export function SanctuaryScene({ seat, onSeat, candle = false, initialPosition =
   </button>)}
   {onSeat&&<div className="sanctuary-avatar-anchor" data-avatar-x={walk.position.x.toFixed(3)} data-avatar-z={walk.position.z.toFixed(3)}
     style={{left:screen.x/640*100+'%',top:screen.y/480*100+'%',zIndex:10+Math.round(walk.position.z*100)}}>
-    <PixelAvatar pose={walk.pose} profile={profile} facing={walk.facing} moving={walk.moving} seated={walk.seated} scale={.55+walk.position.z*.35}/>
+    <PixelAvatar uid={uid} pose={walk.pose} profile={profile} facing={walk.facing} moving={walk.moving} seated={walk.seated} scale={.55+walk.position.z*.35}/>
   </div>}
   {onSeat&&peers.map(peer=>{
    const p=projectSanctuaryPoint(peer)
    const overlapsSelf=Math.abs(p.x-screen.x)<16&&Math.abs(p.y-screen.y)<12
    return <div key={peer.uid} className="sanctuary-avatar-anchor sanctuary-peer" data-peer-uid={peer.uid} style={{left:p.x/640*100+'%',top:p.y/480*100+'%',marginLeft:overlapsSelf?(p.x<screen.x?-18:18):undefined,zIndex:10+Math.round(peer.z*100)}}>
-   <span className="sanctuary-avatar-name">{peer.name}</span><PixelAvatar pose={peer.pose} profile={peer} facing={peer.facing} moving={peer.moving} seated={false} scale={.55+peer.z*.35} label={peer.name+'의 아바타'}/>
+   <span className="sanctuary-avatar-name">{peer.name}</span><PixelAvatar uid={peer.uid} pose={peer.pose} profile={peer} facing={peer.facing} moving={peer.moving} seated={false} scale={.55+peer.z*.35} label={peer.name+'의 아바타'}/>
   </div>})}
   </div>
   {onSeat&&<div className="sanctuary-walk-controls sanctuary-compact-controls"><SanctuaryJoystick onVector={walk.joystick}/>

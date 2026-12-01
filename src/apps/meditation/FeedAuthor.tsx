@@ -21,7 +21,7 @@ export function useFeedAuthorAvatars(photos:AuthorPhoto[],viewerUid:string){
 }
 export function FeedAuthorAvatar({photo,profile}:{photo:AuthorPhoto;profile?:AvatarProfile}){
  const avatar=profile||normalizeAvatar(photo.authorPixelAvatar,photo.authorName)
- return <span className="faith-author-avatar" aria-hidden="true"><PixelAvatar profile={avatar} facing={-25} moving={false} seated={false} scale={.62}/></span>
+ return <span className="faith-author-avatar" aria-hidden="true"><PixelAvatar uid={authorUid(photo)} profile={avatar} facing={-25} moving={false} seated={false} scale={.62}/></span>
 }
 export function SyncedAuthorAvatar({uid,name}:{uid:string;name:string}) {
  const photo={id:uid,ownerUid:uid,authorName:name,imageUrl:'',caption:'',selectedDate:''}

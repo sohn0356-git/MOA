@@ -1,15 +1,17 @@
 import type { CSSProperties } from 'react'
+import {canUploadFaithPhoto} from './aiPhotoAccess'
 import {avatarSkins,avatarHairs,avatarShirts,avatarPants,defaultAvatar,type AvatarPose,type AvatarProfile} from './sanctuaryCommunity'
 function Block({name,x,y,width,height,depth}:{name:string;x:number;y:number;width:number;height:number;depth:number}) {
  return <div className={'voxel-block voxel-'+name} style={{left:x,top:y,width,height,'--voxel-depth':depth+'px','--voxel-width':width+'px','--voxel-height':height+'px'} as CSSProperties}>
   {['front','back','right','left','top','bottom'].map(face=><i key={face} className={'voxel-face voxel-face-'+face}/>)}
  </div>
 }
-export function PixelAvatar({facing,moving,seated,scale,profile=defaultAvatar(),pose,label='나의 3D 픽셀 아바타'}:{facing:number;moving:boolean;seated:boolean;scale:number;profile?:AvatarProfile;pose?:AvatarPose;label?:string}) {
+export function PixelAvatar({uid,facing,moving,seated,scale,profile=defaultAvatar(),pose,label='나의 3D 픽셀 아바타'}:{uid?:string;facing:number;moving:boolean;seated:boolean;scale:number;profile?:AvatarProfile;pose?:AvatarPose;label?:string}) {
+ const professor=!!uid&&canUploadFaithPhoto({uid})
  const gender=profile.gender??'male'
  const narrow=gender==='female'
- const hairStyle=profile.hairStyle??0,longHair=narrow&&(hairStyle===0||hairStyle===3),bob=hairStyle===1
- return <div className="pixel-avatar" role="img" aria-label={label} data-gender={gender} data-hair-style={profile.hairStyle??0} data-top-style={profile.topStyle??0} data-accessory={profile.accessory??0} data-moving={moving} data-seated={pose?pose==='sitting':seated} data-pose={pose||(seated?'sitting':'standing')} style={{'--avatar-facing':facing+'deg','--avatar-scale':scale,'--avatar-skin':avatarSkins[profile.skin],'--avatar-hair':avatarHairs[profile.hair],'--avatar-shirt':avatarShirts[profile.shirt],'--avatar-pants':avatarPants[profile.pants??0]} as CSSProperties}>
+ const hairStyle=professor?(narrow?0:3):profile.hairStyle??0,longHair=narrow&&(hairStyle===0||hairStyle===3),bob=hairStyle===1
+ return <div className="pixel-avatar" role="img" aria-label={label} data-professor={professor} data-gender={gender} data-hair-style={hairStyle} data-top-style={professor?1:profile.topStyle??0} data-accessory={professor?0:profile.accessory??0} data-moving={moving} data-seated={pose?pose==='sitting':seated} data-pose={pose||(seated?'sitting':'standing')} style={{'--avatar-facing':facing+'deg','--avatar-scale':scale,'--avatar-skin':avatarSkins[profile.skin],'--avatar-hair':avatarHairs[profile.hair],'--avatar-shirt':avatarShirts[profile.shirt],'--avatar-pants':avatarPants[profile.pants??0]} as CSSProperties}>
   <span className="pixel-avatar-shadow"/>
   <div className="pixel-avatar-model">
    <div className="pixel-upper-body">
@@ -24,12 +26,14 @@ export function PixelAvatar({facing,moving,seated,scale,profile=defaultAvatar(),
       {longHair&&<Block name="hair-tips" x={9} y={36} width={16} height={5} depth={5}/>}
       {longHair&&hairStyle===3&&<><Block name="hair-wave-left" x={4} y={25} width={5} height={16} depth={8}/><Block name="hair-wave-right" x={25} y={24} width={5} height={17} depth={8}/></>}
      </div>}
-     {profile.accessory===3&&<Block name="hair-clip" x={24} y={5} width={4} height={2} depth={2}/>}
+     {professor&&<><Block name="professor-quiff" x={9} y={-4} width={16} height={6} depth={14}/><Block name="professor-temple-left" x={7} y={5} width={2} height={9} depth={14}/><Block name="professor-temple-right" x={25} y={5} width={2} height={9} depth={14}/><span className="pixel-professor-glasses" aria-hidden="true"><i/><i/><b/></span></>}
+     {!professor&&profile.accessory===3&&<Block name="hair-clip" x={24} y={5} width={4} height={2} depth={2}/>}
     </div>
     {!narrow&&<Block name="shoulders" x={6} y={20} width={22} height={6} depth={11}/>}
     <Block name="body" x={narrow?10:9} y={20} width={narrow?14:16} height={22} depth={10}/>
-    {narrow&&<><Block name="blouse-hem" x={7} y={34} width={20} height={7} depth={11}/><Block name="tunic-flare" x={5} y={40} width={24} height={7} depth={13}/></>}
-    <div className="pixel-limb pixel-arm-left"><Block name="arm" x={0} y={0} width={6} height={23} depth={8}/></div>
+    {professor&&<><Block name="professor-coat-tail" x={7} y={36} width={20} height={14} depth={12}/><Block name="professor-waistcoat" x={12} y={23} width={10} height={16} depth={2}/><Block name="professor-shirt" x={14} y={20} width={6} height={8} depth={2}/><Block name="professor-tie" x={16} y={25} width={2} height={9} depth={2}/><Block name="professor-lapel-left" x={8} y={21} width={5} height={13} depth={3}/><Block name="professor-lapel-right" x={21} y={21} width={5} height={13} depth={3}/><span className="pixel-professor-chain" aria-hidden="true"/></>}
+    {narrow&&!professor&&<><Block name="blouse-hem" x={7} y={34} width={20} height={7} depth={11}/><Block name="tunic-flare" x={5} y={40} width={24} height={7} depth={13}/></>}
+    <div className="pixel-limb pixel-arm-left"><Block name="arm" x={0} y={0} width={6} height={23} depth={8}/>{professor&&<Block name="professor-book" x={-3} y={10} width={10} height={14} depth={5}/>}</div>
     <div className="pixel-limb pixel-arm-right"><Block name="arm" x={0} y={0} width={6} height={23} depth={8}/></div>
    </div>
    {['left','right'].map(side=><div className={'pixel-limb pixel-leg-'+side} key={side}><div className="pixel-thigh">

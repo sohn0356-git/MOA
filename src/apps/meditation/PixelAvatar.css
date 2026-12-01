@@ -73,3 +73,25 @@
 .voxel-hair-fringe-left,.voxel-hair-fringe-right{transform:translateZ(8px)}
 .pixel-avatar .voxel-tunic-flare{--voxel-front:var(--avatar-shirt);--voxel-side:color-mix(in srgb,var(--avatar-shirt),black 20%);--voxel-top:color-mix(in srgb,var(--avatar-shirt),white 15%)}
 .pixel-avatar[data-top-style="2"] .voxel-tunic-flare .voxel-face-front{background:repeating-linear-gradient(var(--avatar-shirt) 0 4px,color-mix(in srgb,var(--avatar-shirt),white 48%) 4px 6px)}
+
+/* AI-only scholar geometry. These materials belong to the avatar artwork. */
+.pixel-avatar[data-professor=true] .voxel-professor-quiff{--voxel-front:var(--avatar-hair);--voxel-side:color-mix(in srgb,var(--avatar-hair),black 25%);--voxel-top:color-mix(in srgb,var(--avatar-hair),white 18%);transform:translateZ(2px) rotateZ(-7deg)}
+.pixel-avatar[data-professor=true] .voxel-professor-temple-left,.pixel-avatar[data-professor=true] .voxel-professor-temple-right{--voxel-front:#d8d3c7;--voxel-side:#a8a69d;--voxel-top:#eeeadf;transform:translateZ(2px)}
+.pixel-professor-glasses{position:absolute;left:8px;top:8px;width:18px;height:7px;transform:translateZ(10px);transform-style:preserve-3d}
+.pixel-professor-glasses i{position:absolute;top:0;width:7px;height:6px;box-sizing:border-box;border:1px solid #b08b48;border-radius:3px;background:#f9efcf20;box-shadow:0 1px 0 #3f3a3150}
+.pixel-professor-glasses i:first-child{left:1px}.pixel-professor-glasses i:nth-child(2){left:9px}.pixel-professor-glasses b{position:absolute;left:7px;top:2px;width:3px;height:1px;background:#b08b48}
+.pixel-avatar[data-professor=true] .voxel-professor-coat-tail{--voxel-front:var(--avatar-shirt);--voxel-side:color-mix(in srgb,var(--avatar-shirt),black 25%);--voxel-top:color-mix(in srgb,var(--avatar-shirt),white 12%);transform:translateZ(-2px)}
+.voxel-professor-coat-tail .voxel-face-front{background:linear-gradient(90deg,var(--avatar-shirt) 0 47%,color-mix(in srgb,var(--avatar-shirt),black 20%) 47% 53%,var(--avatar-shirt) 53%)}
+.pixel-avatar[data-professor=true] .voxel-professor-waistcoat{--voxel-front:#61554b;--voxel-side:#453f39;--voxel-top:#7e7164;transform:translateZ(6px)}
+.voxel-professor-waistcoat .voxel-face-front:after{content:'';position:absolute;left:4px;top:4px;width:1px;height:1px;background:#d4b574;box-shadow:0 4px #d4b574,0 8px #d4b574}
+.pixel-avatar[data-professor=true] .voxel-professor-shirt{--voxel-front:#f0e4c9;--voxel-side:#cabda3;--voxel-top:#fff6df;transform:translateZ(7px)}
+.pixel-avatar[data-professor=true] .voxel-professor-tie{--voxel-front:#9a5544;--voxel-side:#663e34;--voxel-top:#bd7962;transform:translateZ(9px)}
+.pixel-avatar[data-professor=true] .voxel-professor-lapel-left,.pixel-avatar[data-professor=true] .voxel-professor-lapel-right{--voxel-front:color-mix(in srgb,var(--avatar-shirt),white 22%);--voxel-side:color-mix(in srgb,var(--avatar-shirt),black 15%);--voxel-top:color-mix(in srgb,var(--avatar-shirt),white 32%);transform:translateZ(7px) rotateZ(-12deg)}
+.pixel-avatar[data-professor=true] .voxel-professor-lapel-right{transform:translateZ(7px) rotateZ(12deg)}
+.pixel-professor-chain{position:absolute;left:17px;top:32px;width:8px;height:4px;border-bottom:1px solid #d0ad64;border-radius:0 0 5px 5px;transform:translateZ(9px)}
+.pixel-avatar[data-professor=true] .voxel-professor-book{--voxel-front:#81513c;--voxel-side:#553a2e;--voxel-top:#e4d7b8;transform:translateZ(7px) rotateZ(-5deg)}
+.voxel-professor-book .voxel-face-front{border:1px solid #b38c51;background:linear-gradient(90deg,#553a2e 0 2px,#81513c 2px)}
+.voxel-professor-book .voxel-face-front:after{content:'';position:absolute;left:3px;top:3px;width:4px;height:1px;background:#d4b574;box-shadow:0 2px #b38c51}
+.pixel-avatar[data-professor=true] .voxel-arm{--voxel-front:var(--avatar-shirt);--voxel-side:color-mix(in srgb,var(--avatar-shirt),black 20%);--voxel-top:var(--avatar-shirt)}
+.pixel-avatar[data-professor=true] .voxel-arm .voxel-face-front,.pixel-avatar[data-professor=true] .voxel-arm .voxel-face-back,.pixel-avatar[data-professor=true] .voxel-arm .voxel-face-left,.pixel-avatar[data-professor=true] .voxel-arm .voxel-face-right{background:linear-gradient(var(--avatar-shirt) 0 18px,var(--avatar-skin) 18px)}
+.pixel-avatar[data-professor=true][data-pose=sitting] .voxel-professor-coat-tail,.pixel-avatar[data-professor=true][data-pose=kneeling] .voxel-professor-coat-tail,.pixel-avatar[data-professor=true][data-pose=kneeling] .voxel-professor-book{display:none}

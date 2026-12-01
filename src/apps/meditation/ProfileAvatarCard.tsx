@@ -14,11 +14,11 @@ export function ProfileAvatarCard({member,authBusy,onSignIn}:{member:SanctuaryMe
 function SavedAvatar({member}:{member:SanctuaryMember}){
  const avatar=useSanctuaryAvatar(member),[editing,setEditing]=useState(false)
  return <section className="faith-profile faith-profile-avatar" aria-label="내 아바타">
-  <div className="faith-profile-pixel"><PixelAvatar profile={avatar.profile} facing={-25} scale={1.45} moving={false} seated={false} label="프로필의 내 아바타"/></div>
+  <div className="faith-profile-pixel"><PixelAvatar uid={member.uid} profile={avatar.profile} facing={-25} scale={1.45} moving={false} seated={false} label="프로필의 내 아바타"/></div>
   <div><h3>{avatar.loaded?avatar.profile.name:'내 아바타'}</h3><p>예배당과 함께 사용하는 나의 캐릭터</p>
    <button type="button" className="faith-outline-button" disabled={!avatar.loaded} onClick={()=>setEditing(true)}>아바타 편집</button>
    {avatar.error&&<p role="alert">{avatar.error}</p>}
   </div>
-  {editing&&<AvatarEditor profile={avatar.profile} onSave={avatar.saveProfile} onClose={()=>setEditing(false)}/>}
+  {editing&&<AvatarEditor uid={member.uid} profile={avatar.profile} onSave={avatar.saveProfile} onClose={()=>setEditing(false)}/>}
  </section>
 }

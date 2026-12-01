@@ -36,7 +36,7 @@ export function SanctuaryCommunityPanel({room,uid,boardOpen,onBoardClose,onEnter
  return <div className="sanctuary-community sanctuary-community-compact">
   <section hidden={!onEnter} className="sanctuary-presence-strip" aria-label="예배당 접속 현황">
    <div className="sanctuary-presence-character">
-    <PixelAvatar profile={room.profile} facing={-25} moving={false} seated={false} scale={.9} label="내 캐릭터 미리보기"/>
+    <PixelAvatar uid={uid} profile={room.profile} facing={-25} moving={false} seated={false} scale={.9} label="내 캐릭터 미리보기"/>
     <span>{room.profile.name}</span>
     <button type="button" className="sanctuary-character-button" onClick={()=>{setMessage('');setEditing(true)}}>캐릭터 수정</button>
    </div>
@@ -51,7 +51,7 @@ export function SanctuaryCommunityPanel({room,uid,boardOpen,onBoardClose,onEnter
    {room.error&&<p className="sanctuary-community-error">{room.error}</p>}
    {room.peers.length>0&&<p className="sanctuary-people">{room.peers.map(p=><span key={p.uid}>{p.name}</span>)}</p>}
   </section>
-  {editing&&<AvatarEditor profile={room.profile} onSave={room.saveProfile} onClose={()=>setEditing(false)}/>}
+  {editing&&<AvatarEditor uid={uid} profile={room.profile} onSave={room.saveProfile} onClose={()=>setEditing(false)}/>}
   <SanctuaryDialog open={boardOpen} title="중보기도 게시판" onClose={onBoardClose} className="sanctuary-prayer-board">
    <div className="sanctuary-board-intro"><span className="sanctuary-paper-seal" aria-hidden="true">✦</span><div><strong>서로의 마음을 맡겨두는 곳</strong><p>기도제목은 로그인한 이웃에게 공유됩니다.</p></div></div>
    <nav className="sanctuary-board-nav" aria-label="중보기도 게시판 메뉴"><button type="button" aria-pressed={view!=='write'} onClick={()=>{setView('list');setMessage('')}}>기도 모아보기</button><button type="button" aria-pressed={view==='write'} onClick={()=>{setView('write');setMessage('')}}>{draft.title||draft.body?'작성 이어쓰기':'기도제목 쓰기'}</button></nav>
