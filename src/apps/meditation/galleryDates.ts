@@ -1,4 +1,5 @@
-type DatedPhoto={selectedDate?:string;createdAt?:string}
+export type GalleryPins=Record<string,{pinnedAt:number;ownerUid:string}>
+type DatedPhoto={ownerUid?:string;authorUid?:string;id?:string;publicId?:string;audience?:string;selectedDate?:string;createdAt?:string}
 const dayFormatter=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'})
 const labelFormatter=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Seoul',month:'short',day:'2-digit',weekday:'short'})
 export function galleryDate(photo:DatedPhoto){
@@ -17,8 +18,13 @@ export function galleryDateLabel(date:string){
  const part=(type:string)=>parts.find(part=>part.type===type)?.value||''
  return `${part('month')} ${part('day')} · ${part('weekday')}`.toUpperCase()
 }
-export function groupGalleryDates<T extends DatedPhoto>(photos:T[],limit:number){
- const ordered=photos.map((photo,index)=>({photo,index,date:galleryDate(photo)})).sort((a,b)=>b.date.localeCompare(a.date)||(Date.parse(b.photo.createdAt||'')-Date.parse(a.photo.createdAt||'')||a.index-b.index)).slice(0,Math.max(0,limit))
+export function galleryPinTime(photo:DatedPhoto,pins:GalleryPins){
+ if(photo.audience&&photo.audience!=='public')return 0
+ const pin=pins[photo.publicId||photo.id||'']
+ return pin&&pin.ownerUid===(photo.ownerUid||photo.authorUid)?pin.pinnedAt:0
+}
+export function groupGalleryDates<T extends DatedPhoto>(photos:T[],limit:number,pins:GalleryPins={}){
+ const ordered=photos.map((photo,index)=>({photo,index,date:galleryDate(photo),pin:galleryPinTime(photo,pins)})).sort((a,b)=>b.date.localeCompare(a.date)||b.pin-a.pin||(Date.parse(b.photo.createdAt||'')-Date.parse(a.photo.createdAt||'')||a.index-b.index)).slice(0,Math.max(0,limit))
  const groups:Array<{date:string;photos:T[]}>=[]
  for(const item of ordered){
   let group=groups.at(-1)

@@ -24,7 +24,8 @@ import { deleteObject, getDownloadURL, ref as storageRef, uploadBytesResumable, 
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Link2, Save } from 'lucide-react'
 import { FaithGallery } from './FaithGallery'
-import {groupGalleryDates} from './galleryDates'
+import {groupGalleryDates,galleryPinTime} from './galleryDates'
+import {useFeedPins} from './useFeedPins'
 import {readPublicFeedCache,writePublicFeedCache} from './publicFeedCache'
 import { useDevotionDraft, type DevotionDraft } from './useDevotionDraft'
 import { normalizeFeedGroup, DEFAULT_FEED_GROUP } from './feedGroups'
@@ -976,12 +977,13 @@ function Avatar({
   return <span className={`faith-avatar faith-avatar-${size}`}>{uid?<SyncedAuthorAvatar uid={uid} name={name}/>:<FeedAuthorAvatar photo={{id:name,authorName:name,imageUrl:'',caption:'',selectedDate:''}}/>}</span>
 }
 
-function AuthorRow({
+export function AuthorRow({
   avatarUrl,uid,
   canManage = false,
   name,
   onDelete,
   onEdit,
+  onPin,pinned=false,pinBusy=false,
   time,
 }: {
   avatarUrl?: string
@@ -990,6 +992,9 @@ function AuthorRow({
   name: string
   onDelete?: () => void
   onEdit?: () => void
+  onPin?:()=>void
+  pinned?:boolean
+  pinBusy?:boolean
   time?: string
 }) {
   return (
@@ -999,12 +1004,13 @@ function AuthorRow({
         <strong>{name}</strong>
         {time ? <time>{time}</time> : null}
       </div>
-      {canManage ? (
+      {canManage||onPin ? (
         <details className="faith-more-menu">
           <summary aria-label="더보기"><Icon name="more" /></summary>
           <div>
-            {onEdit ? <button type="button" onClick={onEdit}>수정</button> : null}
-            {onDelete ? <button type="button" onClick={onDelete}>삭제</button> : null}
+            {canManage&&onEdit ? <button type="button" onClick={onEdit}>수정</button> : null}
+            {canManage&&onDelete ? <button type="button" onClick={onDelete}>삭제</button> : null}
+            {onPin?<button type="button" disabled={pinBusy} aria-busy={pinBusy} onClick={onPin}>{pinned?'고정 해제':'날짜 상단에 고정'}</button>:null}
           </div>
         </details>
       ) : <span aria-hidden="true" />}
@@ -1436,8 +1442,9 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   }, [crossPhotos, currentUser?.uid, nowMs, publicFeedPhotos])
   const standaloneProfilePhotos=crossPhotos.filter(photo=>!photo.sourceEntryId||!entries.some(entry=>entry.id===photo.sourceEntryId))
   const ownFeedPhotos = useMemo(() => buildPersonalFeed([...publicCrossPhotos, ...crossPhotos], entries, currentUser?.uid), [publicCrossPhotos, crossPhotos, entries, currentUser?.uid])
+  const feedPins=useFeedPins(currentUser?.uid||'')
   const galleryPhotos: CrossPhoto[] = feedScope === 'mine' ? ownFeedPhotos : publicCrossPhotos
-  const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount])
+  const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount,feedPins.pins).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount,feedPins.pins])
   const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...visibleGalleryPhotos],currentUser?.uid||'')
   const publicGroupNames = [...new Set([...savedGroups.map(normalizeFeedGroup), ...publicCrossPhotos.map(photo => normalizeFeedGroup(photo.groupName))])]
   const selectedProfilePhoto = crossPhotos.find((photo) => photo.id === selectedProfilePhotoId) ?? null
@@ -2800,7 +2807,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
               </section>
             ) : (
               <>
-                <FaithGallery loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
+                <FaithGallery pins={feedPins.pins} loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
                   view={feedScope} onViewChange={scope => { setFeedScope(scope); setVisibleFeedCount(8) }}
                   onSelectGroup={group => { setSelectedFeedGroup(group); setVisibleFeedCount(8) }} onAddGroup={addFeedGroup}
                   limit={visibleFeedCount} sentinelRef={feedLoadMoreRef} header={<>                <section className="faith-youtube-section" aria-labelledby="lunch-praise-title">
@@ -2855,7 +2862,9 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                               uid={photo.ownerUid||photo.authorUid} avatarUrl={photo.authorAvatarUrl}
                               name={photo.authorName || authorName}
                               time={formatRelativeTime(photo.createdAt)}
-                              canManage={photo.ownerUid === currentUser?.uid}
+                              canManage={!!currentUser&&photo.ownerUid === currentUser.uid}
+                              onPin={canUploadPhoto&&!!(photo.ownerUid||photo.authorUid)&&(!photo.audience||photo.audience==='public')?()=>void feedPins.toggle(photoKey,photo.ownerUid||photo.authorUid||''):undefined}
+                              pinned={!!galleryPinTime(photo,feedPins.pins)} pinBusy={!feedPins.loaded||feedPins.busy===photoKey}
                               onDelete={() => void handlePhotoDelete(photo)}
                               onEdit={() => {
                                 if (photo.sourceType === 'devotion') {
@@ -2869,6 +2878,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                                 setEditingPhotoUploadState(idleUploadState)
                               }}
                             />
+                            {canUploadPhoto&&feedPins.error&&(!feedPins.errorId||feedPins.errorId===photoKey)?<p className="faith-pin-error" role="alert">{feedPins.error}</p>:null}
                             {photo.sourceType === 'devotion' ? <p className="faith-muted">{photo.audience && photo.audience !== 'public' ? '나만 보기 묵상' : '공유 묵상'} · {formatDateLabel(photo.selectedDate)}</p> : null}
                             {photo.sourceType === 'devotion' && currentUser && photo.ownerUid === currentUser.uid ? (
                               <button className="faith-outline-button" type="button" onClick={() => { close(); void openSharedDevotionEditor(photo) }}>

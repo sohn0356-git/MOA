@@ -15,3 +15,13 @@ it('groups newest days first across month/year boundaries and paginates after so
  expect(groupGalleryDates(photos,5).at(-1)?.date).toBe('')
  expect(groupGalleryDates(photos,0)).toEqual([])
 })
+
+it('pins only inside its own day, before pagination, and restores normal order when unpinned',()=>{
+ const photos=[{id:'next-day',ownerUid:'author',selectedDate:'2026-12-02'}, {id:'new',ownerUid:'author',selectedDate:'2026-12-01',createdAt:'2026-12-01T10:00:00Z'},{id:'old',ownerUid:'author',selectedDate:'2026-12-01',createdAt:'2026-12-01T01:00:00Z'},{id:'older',ownerUid:'author',selectedDate:'2026-12-01',createdAt:'2026-12-01T00:00:00Z'}]
+ const pins={old:{pinnedAt:100,ownerUid:'author'},older:{pinnedAt:200,ownerUid:'author'}}
+ expect(groupGalleryDates(photos,3,pins).flatMap(group=>group.photos.map(photo=>photo.id))).toEqual(['next-day','older','old'])
+ expect(groupGalleryDates(photos,3,{}).flatMap(group=>group.photos.map(photo=>photo.id))).toEqual(['next-day','new','old'])
+ expect(groupGalleryDates(photos,3,{old:{pinnedAt:100,ownerUid:'different'}})[1].photos[0].id).toBe('new')
+ const privatePhotos=photos.map(photo=>({...photo,audience:'private'}))
+ expect(groupGalleryDates(privatePhotos,3,pins)[1].photos[0].id).toBe('new')
+})

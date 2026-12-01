@@ -1,0 +1,11 @@
+# AI-managed daily album pins
+
+AI accounts can open a public feed photo, use 더보기 → 날짜 상단에 고정, and undo with 고정 해제. Other authors' edit/delete actions remain hidden. A small pin icon identifies pinned tiles for every viewer.
+
+Dates remain newest first. Within each date, the latest pin appears first, then other pins, then normal creation-time ordering. Sorting happens before pagination and avatar subscriptions use the same visible order. Private posts ignore shared pins. Unpin restores normal ordering without editing the original post, photo, author or date.
+
+Shared state lives at faithFeedPins/{publicId}, with server-generated pinnedAt, authenticated AI pinnedBy and the target ownerUid. It is separate from owner-editable photo fields, so regular authors cannot self-pin by adding fields to their posts. The server allows only ai01–ai10 to mutate pins, checks current public target/source visibility, rejects forged actor/owner/timestamps/extra fields, and allows AI cleanup after a target is removed. Anonymous readers can fetch the public pin metadata. Owner matching at read time prevents another author reusing a deleted post ID from inheriting its old pin.
+
+The realtime hook checks the actual authenticated identity before a write, guards repeated requests, reports friendly failures, and reconnects cancelled reads on focus/online/visibility or a visible-page retry. It does not require Cloud Functions.
+
+Validation: 284 unit/component tests pass; focused identity/menu/date tests cover pin/unpin, wrong/current account, source-owner controls, same-day priority before pagination, owner mismatch, private items and retry recovery. RTDB emulator tests enforce AI-only writes, public target proof, server timestamps, actor/owner validation, source immutability, private/missing/deleted targets and public reads. Two browser clients using authenticated emulator identities verify another author's pin, live viewer reordering, reload persistence, forged ordinary-user write rejection, unpin and unchanged source records. The local emulator was started directly and rules loaded through the loopback admin API because the CLI's initial local rule upload was cancelled. No production test posts were created.

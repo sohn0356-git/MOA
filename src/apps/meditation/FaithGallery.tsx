@@ -1,12 +1,12 @@
-import { Images, FolderHeart, Plus, UserRound, PanelLeftClose, PanelLeftOpen, X } from 'lucide-react'
+import { Images, FolderHeart, Plus, UserRound, PanelLeftClose, PanelLeftOpen, X, Pin } from 'lucide-react'
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type Ref } from 'react'
 import { normalizeFeedGroup, DEFAULT_FEED_GROUP } from './feedGroups'
 import './FaithGallery.css'
-import {groupGalleryDates,galleryDateLabel} from './galleryDates'
+import {groupGalleryDates,galleryDateLabel,galleryPinTime,type GalleryPins} from './galleryDates'
 
-type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string; selectedDate?:string;createdAt?:string }
-export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry }: {
-  loading?:boolean;error?:string;onRetry?:()=>void;
+type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string; selectedDate?:string;createdAt?:string;audience?:string;ownerUid?:string;authorUid?:string }
+export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry,pins={} }: {
+  pins?:GalleryPins;loading?:boolean;error?:string;onRetry?:()=>void;
   renderAuthor?:(photo:T)=>ReactNode; photos: T[]; groups: string[]; selectedGroup: string; onSelectGroup: (group: string) => void
   onAddGroup: (group: string) => void; header: ReactNode; renderDetail: (photo: T, close: () => void) => ReactNode
   limit: number; sentinelRef: Ref<HTMLDivElement>; view?: 'public' | 'mine'; onViewChange?: (view: 'public' | 'mine') => void
@@ -19,7 +19,7 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
   const dialog = useRef<HTMLDialogElement>(null)
   const photo = photos.find(item => (item.publicId || item.id) === opened)
   const filtered = useMemo(()=>photos.filter(item => !selectedGroup || normalizeFeedGroup(item.groupName) === selectedGroup),[photos,selectedGroup])
-  const dateGroups=useMemo(()=>groupGalleryDates(filtered,limit),[filtered,limit])
+  const dateGroups=useMemo(()=>groupGalleryDates(filtered,limit,pins),[filtered,limit,pins])
   const visiblePhotos=useMemo(()=>dateGroups.flatMap(group=>group.photos),[dateGroups])
   const allGroups = [...new Set([DEFAULT_FEED_GROUP, ...groups.map(normalizeFeedGroup), ...photos.map(item => normalizeFeedGroup(item.groupName))])]
   const close = () => { dialog.current?.close(); setOpened('') }
@@ -55,9 +55,10 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
           {group.date&&<h3 className="faith-gallery-date"><time dateTime={group.date}>{galleryDateLabel(group.date)}</time></h3>}
           <div className="faith-gallery-grid">
         {group.photos.map(item => <div className="faith-gallery-item" key={item.publicId || item.id}><button type="button" className="faith-gallery-tile" key={item.publicId || item.id}
-          aria-label={(item.authorName || '이웃') + '의 묵상 보기: ' + item.caption.slice(0, 60)} onClick={() => setOpened(item.publicId || item.id)}>
+          aria-label={(item.authorName || '이웃') + '의 묵상 보기: ' + item.caption.slice(0, 60)+(galleryPinTime(item,pins)?' · 고정됨':'')} onClick={() => setOpened(item.publicId || item.id)}>
           <div className="faith-gallery-art">{item.imageUrl ? <img src={item.imageUrl} alt="" loading={visiblePhotos.indexOf(item)<4?'eager':'lazy'} decoding="async" /> : <div className="faith-gallery-placeholder"><svg viewBox="0 0 100 120" aria-hidden="true"><path d="M44 10h12v34h28v12H56v54H44V56H16V44h28z" fill="currentColor" /></svg></div>}
 </div>
+          {galleryPinTime(item,pins)?<span className="faith-gallery-pin" role="img" aria-label="고정된 묵상"><Pin size={12} aria-hidden="true"/></span>:null}
         </button>{renderAuthor?.(item)}</div>)}
           </div>
         </section>)}

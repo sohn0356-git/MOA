@@ -83,3 +83,7 @@
 .faith-gallery-day .faith-gallery-grid{gap:1px;margin-top:0}
 
 @media(max-width:480px){.faith-gallery-days{margin-inline:-6px}}
+
+.faith-gallery-pin{position:absolute;right:8px;top:8px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--moa-canvas) 94%,transparent);color:var(--moa-primary);box-shadow:0 1px 5px color-mix(in srgb,var(--moa-ink) 12%,transparent);pointer-events:none}
+.faith-gallery-pin svg{stroke-width:1.7}
+.faith-pin-error{font-size:12px;line-height:1.7;color:var(--moa-danger)}
