@@ -77,7 +77,7 @@
 /* Quiet date dividers: pictures remain the focus of the album. */
 .faith-gallery-days{display:grid;gap:6px;margin-top:8px;min-width:0}
 .faith-gallery-day{min-width:0}
-.faith-gallery-date{display:flex;align-items:center;gap:12px;margin:0;padding:7px 10px 6px;color:var(--moa-muted);font-family:Georgia,'Times New Roman',serif;font-size:10px;font-weight:400;line-height:11px;letter-spacing:.14em}
+.faith-gallery-date{display:flex;align-items:center;gap:12px;margin:0;padding:7px 10px 6px;color:var(--moa-muted);font-family:Georgia,'Times New Roman',serif;font-size:8px;font-weight:400;line-height:11px;letter-spacing:.14em}
 .faith-gallery-date time{flex-shrink:0;white-space:nowrap}
 .faith-gallery-date:after{content:'';flex:1;min-width:12px;height:1px;background:var(--moa-border)}
 .faith-gallery-day .faith-gallery-grid{gap:1px;margin-top:0}
