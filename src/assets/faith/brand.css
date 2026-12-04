@@ -1,7 +1,7 @@
 /* Change these two #RRGGBB brand values to retheme every interface. */
 :root {
-  --moa-key-primary: #59652f;
-  --moa-key-accent: #ad4d2a;
+  --moa-key-primary: #74658d;
+  --moa-key-accent: #c29a61;
 
   /* Theme-independent neutral/status primitives live here too. */
   --moa-white: #ffffff;

@@ -4,8 +4,8 @@ Edit only these two #RRGGBB values at the top of src/assets/faith/brand.css to c
 
 ```css
 :root {
-  --moa-key-primary: #59652f;
-  --moa-key-accent: #ad4d2a;
+  --moa-key-primary: #74658d;
+  --moa-key-accent: #c29a61;
 }
 ```
 
@@ -18,3 +18,5 @@ Authored scene lighting/materials are centralized separately in src/assets/faith
 Do not introduce component-level colour literals or JS colour constants. `node scripts/test-theme-tokens.mjs` enforces the interface rule in Pages CI, with explicit artwork exceptions.
 
 Verification: 275 existing tests pass. Production builds pass. Native Chromium confirms changing only the two root properties updates primary buttons, accent headings, tinted surfaces and borders without component edits, and that static launch styling works with JavaScript disabled. A separate actual source edit to blue/pink followed by a production build verified changed CSS, embedded launch palette, HTML meta and PWA theme/background; default keys were restored and rebuilt afterward.
+
+Approved palette: muted purple #74658D and sand gold #C29A61 (option 03). Both keys continue to drive the UI, pre-JavaScript launch roots and generated PWA theme metadata. Scene/avatar artwork remains independent.
