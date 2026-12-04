@@ -5,3 +5,4 @@
 .faith-action-sheet[aria-label="설정"]{max-height:85dvh;overflow-y:auto}
 
 .faith-connections-inline{padding-top:16px}.faith-connections-inline button:disabled{opacity:.55;cursor:default}
+.faith-friend-tools{border-top:1px solid var(--moa-border);padding-top:14px}.faith-friend-tools>summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;color:var(--moa-primary-strong);font-size:13px;padding:8px 0}.faith-friend-tools>summary small{color:var(--moa-muted);font-size:11px}.faith-friend-tools>section{margin-top:12px}
