@@ -21,3 +21,9 @@ The roster disables scroll snapping/anchoring during ordering so moving the focu
 ## Compact unframed presentation
 
 Avatar buttons and portraits have no background, border or box shadow. The shortened strip places All beside the carousel, with tighter vertical spacing. The modal title displays the full friend count (not filtered result count) as a small adjacent badge. Search uses a magnifying-glass cue instead of placeholder copy while retaining its screen-reader label. Other modal headings remain unchanged. Native mobile checks verify unframed computed styles, strip height below 100px, nine-friend title count, search/scroll/reorder/drop regressions and no overflow; all 312 tests and production build pass.
+
+## Remove by lifting out
+
+In an owned group, lift a resident and drop onto the roster above the garden to remove that friend from the selected group. The roster highlights as the drop target. Outside drops, interrupted gestures and group changes cancel; self and All residents cannot be removed. Delete provides a keyboard alternative. Friendship and private roster order remain unchanged. Both canonical membership and discovery index are deleted atomically, revoking existing group sharing. Failed writes show an error and retain membership. Pickup pauses the resident and excludes single-finger/mouse map panning; two-finger gestures cancel pickup and retain pinch zoom.
+
+Validation: all 316 tests, production build and theme-token policy pass. Actual mobile Chromium mouse/touch removal verifies both persisted deletions, friendship/order preservation, no accidental map pan, reload and All protection, alongside existing add/reorder/modal regressions. Group-sharing emulator rules verify revoked membership no longer grants access. Removal screenshot reviewed.

@@ -82,5 +82,26 @@ try{
  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.locator('[data-friend-id="drag-1"][data-added=true]').waitFor();assert.equal(await admin('users/'+owner+'/friendGroups/young/members/drag-1','GET'),true)
  await page.screenshot({path:'test-results/garden-drag/mobile.png',fullPage:false});assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false)
  await page.reload();await page.getByRole('navigation',{name:'MOA'}).getByRole('button',{name:'내 기록',exact:true}).click();await page.getByRole('tab',{name:'친구',exact:true}).click();await page.getByRole('tab',{name:'청년부',exact:true}).click();await page.getByRole('button',{name:'다은 아바타',exact:true}).waitFor();await page.waitForFunction(()=>Array.from(document.querySelectorAll('.garden-tray-friend')).slice(0,3).map(node=>node.dataset.friendId).join(',')==='drag-2,drag-1,drag-0')
- assert.deepEqual(errors,[]);console.log('Friend tray: minimal avatar/name UI, drag reordering with unchanged membership and saved reload order, searchable/scrollable all-friends modal, result reveal, mouse/touch garden drop and mobile overflow checks passed.')
+ const savedOrder=await admin('users/'+owner+'/friendOrder','GET')
+ async function liftOut(mode){
+  await page.locator('.garden-picker').evaluate(node=>{node.style.scrollMarginTop='90px';node.scrollIntoView({block:'start'})})
+  const actor=page.getByRole('button',{name:'다은 아바타',exact:true});await actor.scrollIntoViewIfNeeded();const bounds=await actor.boundingBox(),roster=await page.locator('.garden-roster-drop').boundingBox()
+  const from={x:bounds.x+bounds.width/2,y:bounds.y+bounds.height*.82},to={x:roster.x+roster.width*.45,y:Math.max(90,roster.y+roster.height*.5)}
+  const before=await page.locator('.garden-viewport').evaluate(node=>({x:node.scrollLeft,y:node.scrollTop}))
+  if(mode==='mouse'){await page.mouse.move(from.x,from.y);await page.mouse.down();await page.mouse.move(to.x,to.y,{steps:12});await page.screenshot({path:'test-results/garden-drag/removing.png',fullPage:false});await page.mouse.up()}
+  else{await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[from]});for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:from.x+(to.x-from.x)*i/12,y:from.y+(to.y-from.y)*i/12}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]})}
+  await actor.waitFor({state:'hidden'})
+  assert.equal(await admin('users/'+owner+'/friendGroups/young/members/drag-1','GET'),null)
+  assert.equal(await admin('friendGroupAccess/drag-1/'+owner+'/young','GET'),null)
+  assert.equal(await admin('friendRequests/'+owner+'__drag-1/status','GET'),'accepted')
+  assert.deepEqual(await admin('users/'+owner+'/friendOrder','GET'),savedOrder)
+  assert.deepEqual(await page.locator('.garden-viewport').evaluate(node=>({x:node.scrollLeft,y:node.scrollTop})),before)
+ }
+ await liftOut('mouse')
+ // Add back, then remove with a real touch gesture; both paths must remain idempotent.
+ p=await frame('다은');await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[p.from]});for(let i=1;i<=12;i++)await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:p.from.x+(p.to.x-p.from.x)*i/12,y:p.from.y+(p.to.y-p.from.y)*i/12}]});await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await page.getByRole('button',{name:'다은 아바타',exact:true}).waitFor()
+ await liftOut('touch')
+ await page.reload();await page.getByRole('navigation',{name:'MOA'}).getByRole('button',{name:'내 기록',exact:true}).click();await page.getByRole('tab',{name:'친구',exact:true}).click();await page.getByRole('tab',{name:'청년부',exact:true}).click();assert.equal(await page.getByRole('button',{name:'다은 아바타',exact:true}).count(),0)
+ await page.getByRole('tab',{name:'전체',exact:true}).click();await page.getByRole('button',{name:'다은 아바타',exact:true}).waitFor();assert.equal(await page.locator('.garden-friend[data-garden-pickup]').count(),0)
+ assert.deepEqual(errors,[]);console.log('Friend garden: mouse/touch addition and reverse removal, no map pan while lifting, membership/discovery persistence, friendship/order preservation, reload and All-garden protection passed with roster/search/order regressions.')
 }finally{await browser.close();await server.close();await rm(folder,{recursive:true,force:true})}
