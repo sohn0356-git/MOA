@@ -17,3 +17,7 @@ All opens the existing accessible modal with a name search and a vertically scro
 Validation: 312 unit/component tests pass. Native Chromium confirms drag ordering persists at the owner path and across reload, membership remains intact, obsolete text is absent, the full modal scrolls with nine friends, search filters correctly, selecting a result reveals the avatar, and existing mouse/touch garden addition still works. No database-rule changes.
 
 The roster disables scroll snapping/anchoring during ordering so moving the focused avatar does not jump the scroll position. Final native checks cover both mouse and horizontal touch reordering while name-area touch scrolling remains native.
+
+## Compact unframed presentation
+
+Avatar buttons and portraits have no background, border or box shadow. The shortened strip places All beside the carousel, with tighter vertical spacing. The modal title displays the full friend count (not filtered result count) as a small adjacent badge. Search uses a magnifying-glass cue instead of placeholder copy while retaining its screen-reader label. Other modal headings remain unchanged. Native mobile checks verify unframed computed styles, strip height below 100px, nine-friend title count, search/scroll/reorder/drop regressions and no overflow; all 312 tests and production build pass.
