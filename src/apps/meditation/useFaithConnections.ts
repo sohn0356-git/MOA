@@ -27,8 +27,12 @@ export function useFaithConnections(uid:string,name:string){
   const stops=[subscribe('incoming',query(ref(db,'friendRequests'),orderByChild('to'),equalTo(uid))),subscribe('outgoing',query(ref(db,'friendRequests'),orderByChild('from'),equalTo(uid))),subscribe('groups',ref(db,'users/'+uid+'/friendGroups')),subscribe('reads',ref(db,'users/'+uid+'/friendNotificationReads'))]
   return()=>{alive=false;stops.forEach(stop=>stop())}
  },[uid,retryKey])
+ const [order,setOrder]=useState({owner:uid,ids:[] as string[],loaded:false})
+ useEffect(()=>{setOrder({owner:uid,ids:[],loaded:false});if(!uid)return;let alive=true;const off=onValue(ref(getFaithDb(),'users/'+uid+'/friendOrder'),snapshot=>{if(alive){const value=snapshot.val();setOrder({owner:uid,loaded:true,ids:Array.isArray(value)?value.filter((id):id is string=>typeof id==='string'):[]})}},()=>{if(alive)setError('친구 순서를 불러오지 못했습니다.')});return()=>{alive=false;off()}},[uid,retryKey])
  const current=state.owner===uid?state:empty(),requests=[...current.incoming,...current.outgoing]
- const friends=[...new Map(requests.filter(r=>r.status==='accepted').map(r=>{const incoming=r.to===uid;return[incoming?r.from:r.to,{uid:incoming?r.from:r.to,name:incoming?r.fromName:r.toName}]})).values()]
+ const rawFriends=[...new Map(requests.filter(r=>r.status==='accepted').map(r=>{const incoming=r.to===uid;return[incoming?r.from:r.to,{uid:incoming?r.from:r.to,name:incoming?r.fromName:r.toName}]})).values()]
+ const rank=new Map((order.owner===uid?order.ids:[]).map((id,index)=>[id,index])),friends=[...rawFriends].sort((a,b)=>(rank.get(a.uid)??Infinity)-(rank.get(b.uid)??Infinity))
+ async function reorderFriends(ids:string[]){guard();if(order.owner!==uid||!order.loaded)throw Error('친구 순서를 불러온 뒤 다시 시도해주세요.');const known=new Set(friends.map(friend=>friend.uid)),next=[...new Set(ids.filter(id=>known.has(id)))];for(const friend of friends)if(!next.includes(friend.uid))next.push(friend.uid);await set(ref(getFaithDb(),'users/'+uid+'/friendOrder'),next)}
  const membershipKey=JSON.stringify(current.groups.map(g=>[g.id,Object.keys(g.members||{}).sort()]))
  useEffect(()=>{if(!uid||current.ready!==15)return;const changes=Object.fromEntries(current.groups.flatMap(g=>Object.keys(g.members||{}).filter(member=>friends.some(f=>f.uid===member)).map(member=>['friendGroupAccess/'+member+'/'+uid+'/'+g.id,true])));if(Object.keys(changes).length)void update(ref(getFaithDb()),changes).catch(()=>setError('친구 그룹 연결을 동기화하지 못했습니다. 다시 불러와주세요.'))},[uid,membershipKey,current.ready])
  const notices=requests.filter(r=>r.to===uid&&r.status==='pending'||r.from===uid&&r.status==='accepted').sort((a,b)=>b.updatedAt-a.updatedAt)
@@ -48,6 +52,6 @@ export function useFaithConnections(uid:string,name:string){
  async function toggleMember(group:FriendGroup,friend:string){guard();const value=group.members?.[friend]?null:true;await update(ref(getFaithDb()),{['users/'+uid+'/friendGroups/'+group.id+'/members/'+friend]:value,['friendGroupAccess/'+friend+'/'+uid+'/'+group.id]:value})}
  async function addMember(group:FriendGroup,friend:string){guard();if(!current.groups.some(g=>g.id===group.id)||!friends.some(f=>f.uid===friend))throw Error('현재 그룹과 친구 관계를 확인해주세요.');await update(ref(getFaithDb()),{['users/'+uid+'/friendGroups/'+group.id+'/members/'+friend]:true,['friendGroupAccess/'+friend+'/'+uid+'/'+group.id]:true})}
  async function markRead(request:FriendRequest){guard();await set(ref(getFaithDb(),'users/'+uid+'/friendNotificationReads/'+request.id),request.updatedAt)}
- return{uid,error,retry:()=>setRetryKey(n=>n+1),loaded:!uid||current.ready===15,requests,friends,groups:current.groups,notices,unread:notices.filter(r=>(current.reads[r.id]||0)<r.updatedAt),relationship,send,respond,cancel,unfriend,createGroup,renameGroup,deleteGroup,toggleMember,addMember,markRead}
+ return{uid,error,retry:()=>setRetryKey(n=>n+1),loaded:!uid||current.ready===15,requests,friends,groups:current.groups,notices,unread:notices.filter(r=>(current.reads[r.id]||0)<r.updatedAt),relationship,send,respond,cancel,unfriend,createGroup,renameGroup,deleteGroup,toggleMember,addMember,reorderFriends,markRead}
 }
 export type FaithConnections=ReturnType<typeof useFaithConnections>
