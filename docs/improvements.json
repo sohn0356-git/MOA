@@ -209,10 +209,10 @@
   },
   {
     "id": "faith-chapel-brand-palette",
-    "title": "예배당 로고의 올리브·테라코타 색상으로 앱 전체 통일",
-    "body": "로고의 두 키 컬러를 최상위 CSS 변수 --moa-key-primary와 --moa-key-accent로 한 번만 정의합니다. 버튼·탭·댓글·로그인·설정 등 화면은 공통 변수를 참조하며 진한색·연한색·배경·테두리·그림자는 두 색에서 자동 파생합니다. 시작 화면, HTML 테마색, PWA 설치 앱 색상도 같은 파일을 읽어 생성합니다. 개별 UI의 HEX/RGB 색상 하드코딩을 CI에서 검사합니다.",
+    "title": "뮤트 퍼플·샌드 골드 공통 테마 적용",
+    "body": "승인된 3번 조합의 뮤트 퍼플 #74658D와 샌드 골드 #C29A61를 최상위 CSS 변수 --moa-key-primary와 --moa-key-accent로 한 번만 정의합니다. 버튼·탭·댓글·로그인·설정 등 화면은 공통 변수를 참조하며 진한색·연한색·배경·테두리·그림자는 두 색에서 자동 파생합니다. 시작 화면, HTML 테마색, PWA 설치 앱 색상도 같은 파일을 읽어 생성합니다. 개별 UI의 HEX/RGB 색상 하드코딩을 CI에서 검사합니다.",
     "status": "implemented",
-    "evidence": "Reviewed live board (36 items), reused the existing brand request. 275 unit/component tests and production builds pass. Native Chromium verifies runtime changes to just two root values update buttons, headings, surfaces and borders, plus pre-JS launch variables with JavaScript disabled. An actual two-value source replacement and rebuild also verifies generated CSS, HTML launch/meta and PWA manifest; original keys restored afterward. RGB copies removed, alpha shades derived with color-mix; interface token policy enforced in Pages CI. Artwork and user avatar palettes remain separate. See docs/faith-brand-palette.md."
+    "evidence": "Reviewed live board (36 items), reused the existing brand request. 275 unit/component tests and production builds pass. Native Chromium verifies runtime changes to just two root values update buttons, headings, surfaces and borders, plus pre-JS launch variables with JavaScript disabled. An actual two-value source replacement and rebuild also verifies generated CSS, HTML launch/meta and PWA manifest; original keys restored afterward. RGB copies removed, alpha shades derived with color-mix; interface token policy enforced in Pages CI. Artwork and user avatar palettes remain separate. See docs/faith-brand-palette.md. Approved option 03 palette update: only the two root keys changed to #74658D/#C29A61; derived UI, note colours and launch/PWA consumers remain connected. Reviewed live board (41 items) and reused the existing theme request. Production build and theme-token policy pass; built CSS, pre-JS root injection, HTML theme-color and manifest theme/background verified against the same root-derived canvas. Artwork/avatar palettes remain independent."
   },
   {
     "id": "faith-chapel-quote-size",
