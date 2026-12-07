@@ -48,10 +48,19 @@ it('selects groups from All, removes only membership and preserves the modal on 
  const family={...group,members:{bob:true as const}},other={id:'other',name:'청년부',createdAt:2}
  render(<GardenFriendPicker friends={[friend]} profiles={{}} groups={[family,other]} onRemove={remove} viewport={{current:null}} lawn={{current:null}} onPlace={place} onDragState={()=>{}}/>)
  fireEvent.click(screen.getByRole('button',{name:'전체보기'}))
- fireEvent.click(screen.getByRole('button',{name:'Bob 그룹에서 빼기'}))
+ fireEvent.click(screen.getByRole('tab',{name:'가족'}));fireEvent.click(screen.getByRole('button',{name:'Bob 그룹에서 빼기'}))
  await waitFor(()=>expect(remove).toHaveBeenCalledWith(family,'bob'))
  expect(screen.getByRole('dialog')).toBeVisible();expect(screen.getByRole('dialog')).toHaveTextContent('그룹에서 빼지 못했어요.')
- fireEvent.change(screen.getByRole('combobox',{name:'관리할 친구 그룹'}),{target:{value:'other'}})
+ fireEvent.click(screen.getByRole('tab',{name:'청년부'}))
  fireEvent.click(screen.getByRole('button',{name:'Bob 그룹에 추가'}))
  await waitFor(()=>expect(place).toHaveBeenCalledWith(other,friend,{x:50,y:65}))
+})
+
+it('deletes friendships only from All after confirmation and keeps group actions distinct',async()=>{
+ const unfriend=vi.fn().mockResolvedValue(undefined),remove=vi.fn(),confirm=vi.spyOn(window,'confirm').mockReturnValue(false)
+ render(<GardenFriendPicker friends={[friend]} profiles={{}} groups={[group]} onUnfriend={unfriend} onRemove={remove} viewport={{current:null}} lawn={{current:null}} onPlace={vi.fn()} onDragState={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'전체보기'}));expect(screen.queryByRole('combobox')).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'Bob 친구 삭제'}));expect(unfriend).not.toHaveBeenCalled()
+ confirm.mockReturnValue(true);fireEvent.click(screen.getByRole('button',{name:'Bob 친구 삭제'}));await waitFor(()=>expect(unfriend).toHaveBeenCalledWith('bob'));expect(remove).not.toHaveBeenCalled()
+ fireEvent.click(screen.getByRole('tab',{name:'가족'}));expect(screen.queryByRole('button',{name:'Bob 친구 삭제'})).toBeNull();expect(screen.getByRole('button',{name:'Bob 그룹에 추가'})).toBeVisible()
 })

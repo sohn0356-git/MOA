@@ -31,3 +31,7 @@ Validation: all 316 tests, production build and theme-token policy pass. Actual 
 ## Manage membership in All friends
 
 The modal now provides a group selector and per-friend Add/Remove actions. Opening from a group selects it; opening from All selects the first available owned group. Search and dialog remain open across writes, member actions update from realtime persisted state, and controls lock while writing. No groups shows a create-first option without enabling mutations. Errors remain visible inside the modal. Removal changes only group membership and discovery, never friendship. Native mobile Chromium verifies searched-friend add/remove writes, existing drag/reorder/reload regressions and the reviewed modal layout; 26 focused tests, build and theme check pass.
+
+## All and group tabs
+
+The modal group selector is now a horizontal scrollable tab row: All followed by owned groups. All offers confirmed friendship deletion through the existing guarded unfriend API, including cleanup of owned memberships/discovery. Group tabs offer Add/Remove membership only. Search and modal remain open, controls lock during writes, and errors remain visible. Opening from All selects All; opening from a group retains it. 27 focused tests, production build and theme policy pass, including confirmation cancel/accept, no dropdown and separation of friendship versus group actions.
