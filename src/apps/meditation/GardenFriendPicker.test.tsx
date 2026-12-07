@@ -33,12 +33,25 @@ it('cancels a live pickup if the friend disappears before the drop',()=>{
  const view=setup();const button=screen.getByRole('button',{name:'Bob 아바타 이동'});fireEvent.pointerDown(button,{pointerId:1,button:0,clientX:30,clientY:30});expect(document.querySelector('.garden-drag-avatar')).not.toBeNull()
  view.rerender(<GardenFriendPicker friends={[]} profiles={{}} group={group} viewport={{current:null}} lawn={{current:null}} onPlace={view.place} onDragState={view.onDragState}/>);expect(document.querySelector('.garden-drag-avatar')).toBeNull();expect(view.place).not.toHaveBeenCalled()
 })
-it('shows only avatars/names, searches a vertical all-friends dialog and reveals a result without adding',()=>{
- const view=setup();expect(screen.queryByText('친구 초대')).toBeNull();expect(screen.queryByText('마당으로 끌기')).toBeNull();expect(screen.queryByText('1명')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'전체보기'}));expect(screen.getByRole('dialog',{name:'친구'})).toBeVisible();fireEvent.change(screen.getByRole('searchbox',{name:'친구 이름 검색'}),{target:{value:'없음'}});expect(screen.getByText('검색 결과가 없어요.')).toBeVisible();fireEvent.change(screen.getByRole('searchbox',{name:'친구 이름 검색'}),{target:{value:' bOB '}});fireEvent.click(screen.getByRole('dialog').querySelector('.garden-all-friends button')!);expect(screen.queryByRole('dialog')).toBeNull();expect(view.place).not.toHaveBeenCalled()
+it('searches friends and adds to the selected group without closing the dialog',async()=>{
+ const view=setup();expect(screen.queryByText('친구 초대')).toBeNull();expect(screen.queryByText('마당으로 끌기')).toBeNull();expect(screen.queryByText('1명')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'전체보기'}));expect(screen.getByRole('dialog',{name:'친구'})).toBeVisible();fireEvent.change(screen.getByRole('searchbox',{name:'친구 이름 검색'}),{target:{value:'없음'}});expect(screen.getByText('검색 결과가 없어요.')).toBeVisible();fireEvent.change(screen.getByRole('searchbox',{name:'친구 이름 검색'}),{target:{value:' bOB '}});fireEvent.click(screen.getByRole('dialog').querySelector('.garden-all-friends button')!);expect(screen.getByRole('dialog')).toBeVisible();await waitFor(()=>expect(view.place).toHaveBeenCalledWith(group,friend,{x:50,y:65}))
 })
 it('reorders without changing membership, including in the all-friends view',async()=>{
  const reorder=vi.fn().mockResolvedValue(undefined),place=vi.fn(),friends=[friend,{uid:'ann',name:'Ann'}];const view=render(<GardenFriendPicker friends={friends} profiles={{}} viewport={{current:null}} lawn={{current:null}} onPlace={place} onReorder={reorder} onDragState={()=>{}}/>);const target=view.container.querySelector('[data-friend-id="ann"]')!;Object.defineProperty(document,'elementFromPoint',{configurable:true,value:()=>target});const button=screen.getByRole('button',{name:'Bob 아바타 이동'});fireEvent.pointerDown(button,{pointerId:1,button:0,clientX:10,clientY:10});fireEvent.pointerMove(button,{pointerId:1,clientX:100,clientY:10});fireEvent.pointerUp(button,{pointerId:1,clientX:100,clientY:10});await waitFor(()=>expect(reorder).toHaveBeenCalledWith(['ann','bob']));expect(place).not.toHaveBeenCalled();delete (document as unknown as Record<string,unknown>).elementFromPoint
 })
 it('moves stable IDs without dropping newly present friends or mutating the input',()=>{
  const ids=['a','b','c'];expect(reorderGardenFriends(ids,'a','c')).toEqual(['b','c','a']);expect(ids).toEqual(['a','b','c']);expect(reorderGardenFriends(ids,'missing','c')).toBe(ids)
+})
+
+it('selects groups from All, removes only membership and preserves the modal on failure',async()=>{
+ const remove=vi.fn().mockRejectedValue(Error('offline')),place=vi.fn().mockResolvedValue(undefined)
+ const family={...group,members:{bob:true as const}},other={id:'other',name:'청년부',createdAt:2}
+ render(<GardenFriendPicker friends={[friend]} profiles={{}} groups={[family,other]} onRemove={remove} viewport={{current:null}} lawn={{current:null}} onPlace={place} onDragState={()=>{}}/>)
+ fireEvent.click(screen.getByRole('button',{name:'전체보기'}))
+ fireEvent.click(screen.getByRole('button',{name:'Bob 그룹에서 빼기'}))
+ await waitFor(()=>expect(remove).toHaveBeenCalledWith(family,'bob'))
+ expect(screen.getByRole('dialog')).toBeVisible();expect(screen.getByRole('dialog')).toHaveTextContent('그룹에서 빼지 못했어요.')
+ fireEvent.change(screen.getByRole('combobox',{name:'관리할 친구 그룹'}),{target:{value:'other'}})
+ fireEvent.click(screen.getByRole('button',{name:'Bob 그룹에 추가'}))
+ await waitFor(()=>expect(place).toHaveBeenCalledWith(other,friend,{x:50,y:65}))
 })
