@@ -23,6 +23,7 @@ try{
  await page.getByText(/하나님이 세상을 이처럼 사랑하사/).first().waitFor()
  await page.getByText(/For God so loved/i).first().waitFor()
  assert.equal(await page.locator('.faith-verse-list>button').count(),6)
+ const subtitle=await page.locator('.faith-passage-meta p').boundingBox(),write=await page.getByRole('button',{name:'묵상 쓰기',exact:true}).boundingBox();assert.ok(Math.abs(subtitle.y+subtitle.height/2-write.y-write.height/2)<2,'subtitle and write action align vertically')
  await page.locator('.faith-verse-list>button').first().click()
  await page.screenshot({path:'test-results/passage/reading.png'})
  await page.getByRole('button',{name:'묵상하기',exact:true}).click()
