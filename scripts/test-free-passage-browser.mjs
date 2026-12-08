@@ -23,7 +23,7 @@ try{
  await page.getByText(/하나님이 세상을 이처럼 사랑하사/).first().waitFor()
  await page.getByText(/For God so loved/i).first().waitFor()
  assert.equal(await page.locator('.faith-verse-list>button').count(),6)
- const subtitle=await page.locator('.faith-passage-meta p').boundingBox(),write=await page.getByRole('button',{name:'묵상 쓰기',exact:true}).boundingBox();assert.ok(Math.abs(subtitle.y+subtitle.height/2-write.y-write.height/2)<2,'subtitle and write action align vertically')
+ const subtitle=await page.getByRole('button',{name:'오늘 본문으로',exact:true}).boundingBox(),write=await page.getByRole('button',{name:'묵상 쓰기',exact:true}).boundingBox();assert.ok(Math.abs(subtitle.y+subtitle.height/2-write.y-write.height/2)<2,'subtitle and write action align vertically')
  await page.locator('.faith-verse-list>button').first().click()
  await page.screenshot({path:'test-results/passage/reading.png'})
  await page.getByRole('button',{name:'묵상하기',exact:true}).click()
@@ -34,7 +34,7 @@ try{
  await page.getByRole('button',{name:'취소',exact:true}).click();await page.getByRole('button',{name:'본문 변경',exact:true}).click()
  await page.getByRole('textbox',{name:'성경이나 구절 검색'}).fill('시편 23편');await page.getByRole('button',{name:'시편 23:1-6 읽기 →'}).click()
  await page.getByText(/여호와는 나의 목자시니/).first().waitFor()
- await page.getByRole('button',{name:'오늘의 말씀으로',exact:true}).click();await page.getByRole('button',{name:'오늘의 말씀으로',exact:true}).waitFor({state:'hidden'})
+ await page.getByRole('button',{name:'오늘 본문으로',exact:true}).click();await page.getByRole('button',{name:'오늘 본문으로',exact:true}).waitFor({state:'hidden'})
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);assert.deepEqual(errors,[])
  console.log('Free passage mobile: search/read bilingual exact verses, selection/composer, draft reload reference, Psalms and return to daily passed.')
 }finally{await browser.close();await server.close();await rm(folder,{recursive:true,force:true})}
