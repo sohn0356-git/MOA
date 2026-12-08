@@ -1,3 +1,6 @@
+import './PassagePicker.css'
+import {loadFreePassage,passageReference,parsePassage,type FreePassage} from './freePassage'
+const PassagePicker=lazy(()=>import('./PassagePicker').then(module=>({default:module.PassagePicker})))
 import {ApplicationDiary,useApplicationDiaryCount} from './ApplicationDiary'
 import {buildGroupGallery} from './groupGallery'
 import {useGroupFeed} from './useGroupFeed'
@@ -795,6 +798,13 @@ async function fetchFirebasePlan(date: string, language: ScriptureLanguage) {
   return plan
 }
 
+async function fetchReadingPlan(key:string,language:ScriptureLanguage){
+ if(!key.startsWith('free|'))return fetchFirebasePlan(key,language)
+ const {date,passage}=JSON.parse(key.slice(5)) as {date:string;passage:FreePassage}
+ const data=await loadFreePassage(language,passage)
+ return{date,isRemote:true,title:'자유 묵상',reference:passageReference(passage),theme:data.translation,question:'이 말씀에서 마음에 남는 것은 무엇인가요?',verses:data.verses} satisfies ScripturePlan
+}
+
 function getSelectedVerses(plan: ScripturePlan, selectedVerseNumbers: VerseKey[]) {
   const numbers = normalizeVerseNumbers(selectedVerseNumbers)
   const selectedSet = new Set(numbers)
@@ -1224,6 +1234,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [qnaView, setQnaView] = useState<QnaView>('list')
   const [currentTodayKey, setCurrentTodayKey] = useState(getTodayKey)
   const [selectedDate, setSelectedDate] = useState(getTodayKey)
+  const [customPassage,setCustomPassage]=useState<FreePassage|null>(null),[passagePickerOpen,setPassagePickerOpen]=useState(false),[composerReference,setComposerReference]=useState(''),[composerTheme,setComposerTheme]=useState('')
+  const readingKey=customPassage?'free|'+JSON.stringify({date:selectedDate,passage:customPassage}):selectedDate
   const [readingLanguages,setReadingLanguages]=useState<ScriptureLanguage[]>(readingPreferences)
   const scriptureLanguage=readingLanguages[0]
   const comparisonLanguage=readingLanguages[1]??(scriptureLanguage==='ko'?'en':'ko')
@@ -1234,16 +1246,16 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [isDateSheetOpen, setIsDateSheetOpen] = useState(false)
   const [isLanguageMenuOpen, setIsLanguageMenuOpen] = useState(false)
   const [fontScale, setFontScale] = useState(() => Number(window.localStorage.getItem('moa.faith.fontScale') ?? 1) || 1)
-  const { remotePlan, isLoading: isPlanLoading, error: planError, isFallback: isFallbackPlan, retry: retryPlan } = useScripturePlan(selectedDate, scriptureLanguage, fetchFirebasePlan)
+  const { remotePlan, isLoading: isPlanLoading, error: planError, isFallback: isFallbackPlan, retry: retryPlan } = useScripturePlan(readingKey, scriptureLanguage, fetchReadingPlan)
   const canLoadTranslations=activeTab==='devotion'&&!isPlanLoading&&!isFallbackPlan&&!!remotePlan
-  const comparison=useScripturePlan(selectedDate,comparisonLanguage,fetchFirebasePlan,readingLanguages.length>1&&canLoadTranslations)
-  const third=useScripturePlan(selectedDate,thirdLanguage,fetchFirebasePlan,readingLanguages.length>2&&canLoadTranslations)
+  const comparison=useScripturePlan(readingKey,comparisonLanguage,fetchReadingPlan,readingLanguages.length>1&&canLoadTranslations)
+  const third=useScripturePlan(readingKey,thirdLanguage,fetchReadingPlan,readingLanguages.length>2&&canLoadTranslations)
   const parallelMultipleChapters=/:\d+-\d+:/.test(remotePlan?.reference||'')
   const comparisonGroups=[{language:comparisonLanguage,result:comparison,enabled:readingLanguages.length>1},{language:thirdLanguage,result:third,enabled:readingLanguages.length>2}].filter(g=>g.enabled).map(g=>{
    const aligned=!!remotePlan&&!!g.result.remotePlan&&!g.result.isLoading&&!g.result.isFallback&&g.result.remotePlan.date===remotePlan.date&&g.result.remotePlan.reference===remotePlan.reference
    return{...g,aligned,verses:new Map((aligned?g.result.remotePlan!.verses:[]).map(v=>[parallelVerseKey(v,parallelMultipleChapters),v.text]))}
   })
-  const readingBusy=isPlanLoading||comparisonGroups.some(g=>g.result.isLoading)
+  const readingBusy=isPlanLoading||comparisonGroups.some(g=>g.result.isLoading)||!!customPassage&&isFallbackPlan
   useEffect(()=>{try{localStorage.setItem(READING_PREFERENCES_KEY,JSON.stringify(readingLanguages))}catch{}},[readingLanguages])
   function toggleReadingLanguage(language:ScriptureLanguage){setReadingLanguages(current=>{
    if(current.includes(language)&&current.length===1)return current
@@ -1344,7 +1356,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [startupData,setStartupData]=useState({owner:'',entries:false,feed:false})
   const [syncState, setSyncState] = useState<'local' | 'syncing' | 'synced' | 'error'>('local')
   const [errorMessage, setErrorMessage] = useState('')
-  const plan = useMemo(() => remotePlan ?? getPlanForDate(selectedDate), [remotePlan, selectedDate])
+  const plan = useMemo(() => remotePlan ?? (customPassage?{...getPlanForDate(selectedDate),reference:passageReference(customPassage),title:'자유 묵상',verses:[]}:getPlanForDate(selectedDate)), [remotePlan, selectedDate,customPassage])
   const aiDevotionEntries = useMemo(() => getAiDevotionEntries(selectedDate, plan), [plan, selectedDate])
   const aiPrayerRequests = useMemo(() => getAiPrayerRequests(selectedDate), [selectedDate])
   const aiFaithQuestions = useMemo(() => getAiFaithQuestions(selectedDate), [selectedDate])
@@ -1383,8 +1395,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     source: devotionView === 'edit' && editingEntry ? { ...editingEntry } : undefined,
     values: {
       groupId,mind, apply, prayer: prayerText, audience, bookmarked, crossImage: devotionImage, selectedDate, selectedVerseNumbers,
-      reference: devotionView === 'edit' ? editingEntry?.reference || plan.reference : plan.reference,
-      theme: devotionView === 'edit' ? editingEntry?.theme || plan.theme : plan.theme,
+      reference: devotionView === 'edit' ? editingEntry?.reference || plan.reference : composerReference||plan.reference,
+      theme: devotionView === 'edit' ? editingEntry?.theme || plan.theme : composerTheme||plan.theme,
       verseText: selectedVerseNumbers.length ? selectedVerseText : editingEntry?.verseText || '', groupName,
     },
   }, isDevotionImagePreparing)
@@ -1399,6 +1411,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     }
     draftStore.activate(record); composerOwner.current = draftOwner
     const values = record.values
+    setComposerReference(values.reference);setComposerTheme(values.theme)
+    if(['개역한글','World English Bible','文語訳'].includes(values.theme))setCustomPassage(parsePassage(values.reference));else setCustomPassage(null)
     setEditingEntry(record.mode === 'edit' ? source! : null); setSelectedEntryId(record.entryId)
     skipVerseReset.current = selectedDate !== values.selectedDate
     setSavedVerseQuote(values.verseText)
@@ -1619,6 +1633,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     if (skipVerseReset.current) { skipVerseReset.current = false; return }
     setSelectedVerseNumbers([])
     setSavedVerseQuote(null)
+    setCustomPassage(null)
   }, [selectedDate])
 
 
@@ -1925,6 +1940,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   },[activeTab,devotionView])
 
   function startWriting() {
+    if(readingBusy)return
+    setComposerReference(plan.reference);setComposerTheme(plan.theme)
     setSavedVerseQuote(liveSelectedVerseText)
     draftStore.activate(); composerOwner.current = draftOwner
     setGroupName(DEFAULT_FEED_GROUP);setGroupId(selectedPrivateGroup?.owner===currentUser?.uid?selectedPrivateGroup?.id||'':'')
@@ -2018,10 +2035,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       createdAt: new Date().toISOString(),
       mind: mind.trim(),
       prayer: prayerText.trim(),
-      reference: plan.reference,
+      reference: composerReference||plan.reference,
       selectedDate,
       selectedVerseNumbers,
-      theme: plan.theme,
+      theme: composerTheme||plan.theme,
       verseText: selectedVerseText,
     }
 
@@ -2899,7 +2916,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                             </div> : null}
                             {photo.caption ? photo.sourceType==='devotion'?<SharedDevotionCaption key={photoKey} text={photo.caption} onRead={sharedReadingDate(photo.selectedDate)?()=>{
                               if(!requestDraftNavigation())return
-                              close();setSelectedDate(photo.selectedDate);setSelectedVerseNumbers([]);setSavedVerseQuote(null)
+                              close();setCustomPassage(null);setSelectedDate(photo.selectedDate);setSelectedVerseNumbers([]);setSavedVerseQuote(null)
                               setActiveTab('devotion');setDevotionView('read');setErrorMessage('');setStatusMessage('')
                               window.scrollTo({top:0,behavior:'instant'})
                             }:undefined}/>:<FeedCaption text={photo.caption}/> : null}
@@ -2943,6 +2960,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
 
         {activeTab === 'devotion' ? (
           <section className="faith-stack">
+            {passagePickerOpen&&<Suspense fallback={<p role="status">본문 선택을 준비하고 있어요.</p>}><PassagePicker initial={customPassage} onClose={()=>setPassagePickerOpen(false)} onChoose={value=>{setCustomPassage(value);setSelectedVerseNumbers([]);setSavedVerseQuote(null);setDevotionView('read');setPassagePickerOpen(false)}}/></Suspense>}
             <div className="faith-devotion-top">
               <div className="faith-date-line">
                 <Icon name="calendar" />
@@ -2963,7 +2981,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 <div className="faith-scripture-head">
                   <div>
                     <h3 id="scripture-title">{plan.reference}</h3>
-                    <p>{plan.title}</p>
+                    <p>{plan.title}</p><button className="faith-passage-change" type="button" onClick={()=>setPassagePickerOpen(true)}>본문 변경</button>{customPassage&&<button className="faith-passage-change" type="button" onClick={()=>{setCustomPassage(null);setSelectedDate(todayKey);setSelectedVerseNumbers([]);setSavedVerseQuote(null)}}>오늘의 말씀으로</button>}
                   </div>
                   <div className="faith-reading-tools">
                     <button aria-label="글자 크기" className="faith-tool-button" type="button" onClick={() => setFontScale((value) => value >= 1.15 ? 0.95 : Math.min(1.15, value + 0.05))}>
@@ -2993,10 +3011,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 </div>)}
                 {isFallbackPlan ? (
                   <div className="faith-alert faith-alert-error" role="status">
-                    <strong>예시 대체 본문</strong>
-                    <p>{selectedDate} · {scriptureLanguageOptions.find(option => option.id === scriptureLanguage)?.label} 말씀을 확인하지 못해 한국어 예시 본문을 표시합니다.</p>
+                    <strong>{customPassage?'본문을 불러오지 못했어요':'예시 대체 본문'}</strong>
+                    {!customPassage&&<p>{selectedDate} · {scriptureLanguageOptions.find(option => option.id === scriptureLanguage)?.label} 말씀을 확인하지 못해 한국어 예시 본문을 표시합니다.</p>}
                     <p>{planError}</p>
-                    <button className="faith-text-button" type="button" disabled={isPlanLoading} onClick={() => { setSelectedVerseNumbers([]); retryPlan() }}>선택한 날짜 말씀 다시 불러오기</button>
+                    <button className="faith-text-button" type="button" disabled={isPlanLoading} onClick={() => { setSelectedVerseNumbers([]); retryPlan() }}>{customPassage?'본문 다시 불러오기':'선택한 날짜 말씀 다시 불러오기'}</button>
                   </div>
                 ) : null}
                 <div className="faith-verse-list" style={{ fontSize: `${17 * fontScale}px` }}>
@@ -3028,7 +3046,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 <div className="faith-section-head">
                   <div>
                     <h3 id="write-title" tabIndex={-1} style={{ scrollMarginTop: 100 }}>{devotionView === 'edit' ? '묵상 수정' : '묵상 작성'}</h3>
-                    <p>{plan.reference} · {getAudienceLabel(audience)}</p>
+                    <p>{devotionView==='edit'?editingEntry?.reference||plan.reference:composerReference||plan.reference} · {getAudienceLabel(audience)}</p>
                   </div>
                   <button className="faith-text-button" type="button" onClick={() => setDevotionView(devotionView === 'edit' ? 'detail' : 'read')}>취소</button>
                 </div>
