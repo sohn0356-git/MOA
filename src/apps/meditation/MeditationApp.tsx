@@ -2980,8 +2980,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
               <section className="faith-reading" data-has-selection={selectedVerseNumbers.length>0} aria-labelledby="scripture-title">
                 <div className="faith-scripture-head">
                   <div>
-                    <h3 id="scripture-title">{plan.reference}</h3>
-                    <p>{plan.title}</p><button className="faith-passage-change" type="button" onClick={()=>setPassagePickerOpen(true)}>본문 변경</button>{customPassage&&<button className="faith-passage-change" type="button" onClick={()=>{setCustomPassage(null);setSelectedDate(todayKey);setSelectedVerseNumbers([]);setSavedVerseQuote(null)}}>오늘의 말씀으로</button>}
+                    <div className="faith-passage-heading"><h3 id="scripture-title">{plan.reference}</h3><button className="faith-passage-change" type="button" aria-haspopup="dialog" onClick={()=>setPassagePickerOpen(true)}>본문 변경<Icon name="chevron-right"/></button></div>
+                    <div className="faith-passage-meta"><p>{plan.title}</p>{customPassage&&<button className="faith-passage-return" type="button" onClick={()=>{setCustomPassage(null);setSelectedDate(todayKey);setSelectedVerseNumbers([]);setSavedVerseQuote(null)}}>오늘의 말씀으로</button>}</div>
                   </div>
                   <div className="faith-reading-tools">
                     <button aria-label="글자 크기" className="faith-tool-button" type="button" onClick={() => setFontScale((value) => value >= 1.15 ? 0.95 : Math.min(1.15, value + 0.05))}>

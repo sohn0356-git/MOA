@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {mkdir,writeFile,rm} from 'node:fs/promises'
+import {mkdir,writeFile,rm,readFile} from 'node:fs/promises'
 import {createServer} from 'vite'
 import react from '@vitejs/plugin-react'
 import {chromium} from 'playwright'
@@ -7,7 +7,7 @@ const folder='.faith-passage-smoke'
 await mkdir(folder,{recursive:true});await mkdir('test-results/passage',{recursive:true})
 await writeFile(folder+'/index.html','<html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./main.tsx"></script></html>')
 await writeFile(folder+'/main.tsx',`import React from 'react';import{createRoot}from'react-dom/client';import'../src/index.css';import{MeditationApp}from'../src/apps/meditation/MeditationApp';createRoot(document.getElementById('root')).render(<MeditationApp/>)`)
-const server=await createServer({configFile:false,root:process.cwd(),plugins:[react()],server:{host:'127.0.0.1',port:4192,strictPort:true}});await server.listen()
+const server=await createServer({configFile:false,root:process.cwd(),plugins:[{name:'smoke-root-theme',transformIndexHtml:{order:'pre',handler:async html=>html.replace('__MOA_ROOT_THEME__',await readFile('src/assets/faith/brand.css','utf8'))}},react()],optimizeDeps:{entries:[folder+'/index.html']},server:{host:'127.0.0.1',port:4192,strictPort:true}});await server.listen()
 const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'})
 try{
  const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true}),errors=[];page.on('pageerror',e=>errors.push(e.message))
