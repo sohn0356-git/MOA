@@ -8,6 +8,7 @@ on:
       - 'functions/scripts/update-daily-verse.mjs'
       - 'functions/src/dailyScriptureSource.mjs'
       - 'scripts/test-daily-verse.mjs'
+      - '.github/moa-scripture-recovery/request.json'
   schedule:
     # GitHub's minimum scheduled interval is 5 minutes (execution may be delayed).
     # UTC 14:45-14:55 = KST 23:45, 23:50, 23:55.
@@ -51,23 +52,37 @@ jobs:
           cache: npm
           cache-dependency-path: functions/package-lock.json
 
+      - name: Validate out-of-band recovery request
+        id: recovery-request
+        run: node scripts/resolve-daily-verse-recovery.mjs
+
       - name: Install function dependencies
         run: npm ci
         working-directory: functions
 
       - name: Test daily verse updater
-        run: node scripts/test-daily-verse.mjs
+        run: |
+          node scripts/test-daily-verse.mjs
+          node scripts/test-daily-verse-recovery.mjs
 
       - name: Update Firebase verse
         env:
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           FIREBASE_DATABASE_URL: ${{ secrets.FIREBASE_DATABASE_URL }}
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
-          UPDATE_DATE: ${{ inputs.update_date }}
+          UPDATE_DATE: ${{ steps.recovery-request.outputs.date || inputs.update_date }}
+          RECOVERY_UPDATE_DATE: ${{ steps.recovery-request.outputs.date }}
         # Retry transient source/Firebase failures without waiting for another cron.
         # Bound each attempt so a stalled request cannot consume the entire job.
         run: |
           for attempt in 1 2 3 4 5; do
+            if [ -n "$RECOVERY_UPDATE_DATE" ]; then
+              kst_today="$(node ../scripts/resolve-daily-verse-recovery.mjs --today)" || exit 1
+              if [ "$RECOVERY_UPDATE_DATE" != "$kst_today" ]; then
+                echo "::error::Cancel recovery: the Korean date has changed."
+                exit 1
+              fi
+            fi
             if timeout 90s node scripts/update-daily-verse.mjs; then
               exit 0
             fi

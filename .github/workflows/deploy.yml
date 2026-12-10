@@ -4,6 +4,8 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '.github/moa-scripture-recovery/request.json'
   workflow_dispatch:
   workflow_run:
     workflows: [Update Daily Meditation Verse]
