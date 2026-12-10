@@ -1,0 +1,19 @@
+name: Verify MOA recovery push
+on:
+  push:
+    branches: [test/moa-scripture-recovery-push]
+    paths:
+      - '.github/moa-scripture-recovery/request.json'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v7
+      - name: Assert recovery request arrived via connector push
+        run: |
+          test "$GITHUB_EVENT_NAME" = push
+          node -e 'const r = require("./.github/moa-scripture-recovery/request.json"); if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) process.exit(1)'
+          node scripts/test-daily-verse-recovery.mjs
