@@ -1,3 +1,4 @@
+import {DevotionCommentSection} from './DevotionCommentSection'
 import './PassagePicker.css'
 import {loadFreePassage,passageReference,parsePassage,type FreePassage} from './freePassage'
 const PassagePicker=lazy(()=>import('./PassagePicker').then(module=>({default:module.PassagePicker})))
@@ -1306,7 +1307,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [publicPhotoReactionMap, setPublicPhotoReactionMap] = useState<Record<string, boolean>>({})
   const [photoComments, setPhotoComments] = useState<Record<string, CrossPhotoComment[]>>({})
   const [publicPhotoComments, setPublicPhotoComments] = useState<Record<string, CrossPhotoComment[]>>({})
-  const [expandedPhotoId, setExpandedPhotoId] = useState('')
+  const [expandedPhotoId, setExpandedPhotoId] = useState(''),[photoCommentFocus,setPhotoCommentFocus]=useState(0)
   const [photoCommentDrafts, setPhotoCommentDrafts] = useState<Record<string, string>>({})
   const [prayerRequests, setPrayerRequests] = useState<PrayerRequest[]>([])
   const [prayerFilter, setPrayerFilter] = useState<PrayerFilter>('together')
@@ -1373,6 +1374,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const liveSelectedVerseText = readingLanguages.length>1&&comparisonGroups.some(g=>g.aligned)?selectedVerses.map(v=>[`${getVerseDisplayNumber(v)} ${v.text}`,...comparisonGroups.filter(g=>g.aligned).map(g=>g.verses.get(parallelVerseKey(v,parallelMultipleChapters))||'이 절의 본문이 없습니다.')].join('\n')).join('\n\n'):getSelectedVerseText(plan,selectedVerseNumbers)
   const selectedVerseText = savedVerseQuote??liveSelectedVerseText
   const currentUser = getFirebaseAuth().currentUser
+  useEffect(()=>{setPhotoCommentDrafts({});setExpandedPhotoId('')},[currentUser?.uid])
   const currentProfile = profileOwner.current === currentUser?.uid ? faithProfile ?? getDefaultProfile(currentUser) : getDefaultProfile(currentUser)
   const canUploadPhoto=canUploadFaithPhoto(currentUser)
   const activeIdentity = aiLoginAccounts.find(account => account.accountId === activityId)
@@ -2253,16 +2255,14 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   }
 
   async function handlePhotoCommentSave(photoId: string) {
-    if (!currentUser) {
-      return
-    }
+    if (!currentUser) throw Error('로그인 후 댓글을 남길 수 있어요.')
 
     const photo = crossPhotos.find((item) => item.id === photoId)
       ?? publicFeedPhotos.find((item) => (item.publicId ?? item.id) === photoId)
     const body = (photoCommentDrafts[photoId] ?? '').trim()
 
     if (!photo || !body || !isPhotoPublic(photo, nowMs)) {
-      return
+      throw Error('댓글을 등록할 묵상을 확인해주세요.')
     }
 
     const usesPublicPhoto = Boolean(photo.ownerUid || photo.publicId)
@@ -2278,17 +2278,12 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       createdAt: new Date().toISOString(),
       createdAtMs: serverTimestamp(),
     })
-    if(usesPublicPhoto&&commentRef.key)await publishFaithActivity({kind:'comment',ownerUid,actorUid:currentUser.uid,actorName:authorName,targetId:publicId,sourceId:commentRef.key},{db:getRealtimeDb(),uid:getFirebaseAuth().currentUser?.uid}).catch(()=>{})
-    await runTransaction(ref(getRealtimeDb(), `${usesPublicPhoto ? getPublicCrossPhotosPath() : getUserCrossPhotosPath(currentUser.uid)}/${usesPublicPhoto ? publicId : photoId}/commentCount`), (currentValue) =>
-      Number(currentValue ?? 0) + 1,
-    )
-
-    if (usesPublicPhoto && ownerUid === currentUser.uid) {
-      await runTransaction(ref(getRealtimeDb(), `${getUserCrossPhotosPath(currentUser.uid)}/${photo.id}/commentCount`), (currentValue) =>
-        Number(currentValue ?? 0) + 1,
-      )
-    }
-    setPhotoCommentDrafts((currentDrafts) => ({ ...currentDrafts, [photoId]: '' }))
+    setPhotoCommentDrafts(drafts=>(drafts[photoId]??'').trim()===body?{...drafts,[photoId]:''}:drafts)
+    await Promise.allSettled([
+      ...(usesPublicPhoto&&commentRef.key?[publishFaithActivity({kind:'comment',ownerUid,actorUid:currentUser.uid,actorName:authorName,targetId:publicId,sourceId:commentRef.key},{db:getRealtimeDb(),uid:getFirebaseAuth().currentUser?.uid})]:[]),
+      runTransaction(ref(getRealtimeDb(),`${usesPublicPhoto?getPublicCrossPhotosPath():getUserCrossPhotosPath(currentUser.uid)}/${usesPublicPhoto?publicId:photoId}/commentCount`),value=>Number(value??0)+1),
+      ...(usesPublicPhoto&&ownerUid===currentUser.uid?[runTransaction(ref(getRealtimeDb(),`${getUserCrossPhotosPath(currentUser.uid)}/${photo.id}/commentCount`),value=>Number(value??0)+1)]:[]),
+    ])
   }
 
   async function handleDeletePhotoComment(photoId: string, comment: CrossPhotoComment) {
@@ -2922,21 +2917,19 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                             }:undefined}/>:<FeedCaption text={photo.caption}/> : null}
                             {photo.audience && photo.audience !== 'public' ? null : <ReactionRow
                               commentCount={comments.length || photo.commentCount || 0}
-                              onComment={() => setExpandedPhotoId((currentId) => currentId === photoKey ? '' : photoKey)}
+                              commentsExpanded={expandedPhotoId===photoKey} commentsId={'faith-photo-comments-'+photoKey}
+                              onComment={() => {setExpandedPhotoId(photoKey);setPhotoCommentFocus(value=>value+1)}}
                               onPrayer={() => void handlePhotoPrayerToggle(photo)}
                               prayerCount={photo.prayerCount ?? 0}
                               pressed={reacted}
                             />}
                             {(!photo.audience || photo.audience === 'public') && expandedPhotoId === photoKey ? (
-                              <PhotoComments
+                              <DevotionCommentSection key={'comments:'+photoKey} id={'faith-photo-comments-'+photoKey} author={photo.authorName||'작성자'} count={comments.length} loggedIn={!!currentUser} draft={photoCommentDrafts[photoKey]??''} onChange={value=>setPhotoCommentDrafts(drafts=>({...drafts,[photoKey]:value}))} onSave={()=>handlePhotoCommentSave(photoKey)} focusVersion={photoCommentFocus} onSignIn={()=>{close();void onChurchSignIn?.()}}><PhotoComments
                                 comments={comments}
                                 currentUserId={currentUser?.uid}
-                                draft={photoCommentDrafts[photoKey] ?? ''}
                                 onDelete={(comment) => void handleDeletePhotoComment(photoKey, comment)}
-                                onDraftChange={(value) => setPhotoCommentDrafts((drafts) => ({ ...drafts, [photoKey]: value }))}
-                                onSave={() => void handlePhotoCommentSave(photoKey)}
                                 onUpdate={(comment) => void handlePhotoCommentUpdate(photoKey, comment)}
-                              />
+                              /></DevotionCommentSection>
                             ) : null}
                           </article>
                         )
@@ -3780,13 +3773,14 @@ function ReactionRow({
   onComment,
   onPrayer,
   prayerCount,
-  pressed = false,
+  pressed = false,commentsExpanded,commentsId,
 }: {
   commentCount: number
   onComment: () => void
   onPrayer?: () => void
   prayerCount: number
   pressed?: boolean
+  commentsExpanded?:boolean;commentsId?:string
 }) {
   return (
     <div className="faith-reaction-row">
@@ -3801,9 +3795,9 @@ function ReactionRow({
         <Icon name={pressed ? 'prayer-filled' : 'prayer'} />
         <span>{prayerCount}</span>
       </button>
-      <button aria-label="댓글 보기" className="faith-reaction" type="button" onClick={onComment}>
+      <button aria-label="댓글 보기" aria-expanded={commentsExpanded} aria-controls={commentsId} className="faith-reaction" type="button" onClick={onComment}>
         <Icon name="comment" />
-        <span>{commentCount}</span>
+        <span>댓글 {commentCount}</span>
       </button>
     </div>
   )
@@ -3853,22 +3847,16 @@ function PrayerComments({
 function PhotoComments({
   comments,
   currentUserId,
-  draft,
   onDelete,
-  onDraftChange,
-  onSave,
   onUpdate,
 }: {
   comments: CrossPhotoComment[]
   currentUserId?: string
-  draft: string
   onDelete: (comment: CrossPhotoComment) => void
-  onDraftChange: (value: string) => void
-  onSave: () => void
   onUpdate: (comment: CrossPhotoComment) => void
 }) {
   return (
-    <section className="faith-comments" aria-label="사진 댓글">
+    <section className="faith-comments" aria-label="댓글 목록">
       {comments.map((comment) => (
         <article key={comment.id}>
           <Avatar uid={comment.authorUid} name={comment.authorName} size="comment" src={comment.authorAvatarUrl} />
@@ -3884,7 +3872,7 @@ function PhotoComments({
           ) : null}
         </article>
       ))}
-      <CommentComposer label="댓글" value={draft} onChange={onDraftChange} actionLabel="사진 댓글 등록" onSave={onSave}/>
+
 
     </section>
   )
