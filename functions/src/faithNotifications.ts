@@ -35,7 +35,7 @@ export const configureFaithReminder=onCall(async request=>{
   return schedule
  }catch(error){throw new HttpsError('invalid-argument',error instanceof Error?error.message:'설정을 저장하지 못했습니다.')}
 })
-export type FaithNotice={kind:'comment'|'like'|'intercession'|'reminder'|'image';actorUid:string;actorName:string;title:string;body:string;targetId:string;sourceId?:string;entryId?:string;reminderKey?:string;createdAt:number}
+export type FaithNotice={kind:'reply'|'comment'|'like'|'intercession'|'reminder'|'image';actorUid:string;actorName:string;title:string;body:string;targetId:string;sourceId?:string;entryId?:string;reminderKey?:string;createdAt:number}
 async function sendPush(uid:string,notice:FaithNotice,id:string){
  const db=database(),[preferences,subscriptions]=await Promise.all([db.ref(`users/${uid}/notificationPreferences`).get(),db.ref(`faithPushSubscriptions/${uid}`).get()])
  const prefs=preferences.val()||{}
@@ -61,7 +61,9 @@ const dbTrigger=v1.region('us-central1').database.instance(`${process.env.GCLOUD
 export const faithCommentNotice=dbTrigger.ref('/crossPhotoComments/{photoId}/{commentId}').onCreate(async(snap,context)=>{
  const value=snap.val(),photo=(await database().ref(`crossPhotos/${context.params.photoId}`).get()).val()
  if(!photo||!value?.authorUid||typeof value.body!=='string'||!value.body.trim())return
- await publish(photo.ownerUid||photo.authorUid,context.eventId,{kind:'comment',actorUid:value.authorUid,actorName:value.authorName||'이웃',title:'묵상에 댓글이 달렸어요',body:`${value.authorName||'이웃'}: ${String(value.body||'').slice(0,100)}`,targetId:context.params.photoId,sourceId:context.params.commentId,createdAt:Date.now()})
+ const parent=value.parentCommentId?(await database().ref(`crossPhotoComments/${context.params.photoId}/${value.parentCommentId}`).get()).val():null
+ if(parent?.authorUid)await publish(parent.authorUid,context.eventId,{kind:'reply',actorUid:value.authorUid,actorName:value.authorName||'이웃',title:'댓글에 답글이 달렸어요',body:`${value.authorName||'이웃'}: ${String(value.body||'').slice(0,100)}`,targetId:context.params.photoId,sourceId:context.params.commentId,createdAt:Date.now()})
+ if(parent?.authorUid!==(photo.ownerUid||photo.authorUid))await publish(photo.ownerUid||photo.authorUid,context.eventId,{kind:'comment',actorUid:value.authorUid,actorName:value.authorName||'이웃',title:'묵상에 댓글이 달렸어요',body:`${value.authorName||'이웃'}: ${String(value.body||'').slice(0,100)}`,targetId:context.params.photoId,sourceId:context.params.commentId,createdAt:Date.now()})
 })
 export const faithLikeNotice=dbTrigger.ref('/crossPhotoReactions/{photoId}/{actorUid}').onCreate(async(snap,context)=>{
  if(snap.val()!==true)return

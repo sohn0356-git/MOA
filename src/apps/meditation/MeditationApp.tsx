@@ -1,3 +1,4 @@
+import {threadComments} from './commentThreads'
 import {DevotionCommentSection} from './DevotionCommentSection'
 import './PassagePicker.css'
 import {loadFreePassage,passageReference,parsePassage,type FreePassage} from './freePassage'
@@ -160,6 +161,7 @@ type CrossPhoto = {
 }
 
 type CrossPhotoComment = {
+  parentCommentId?:string;replyToUid?:string;replyToName?:string
   activityId?: string
   id: string
   authorAvatarUrl?: string
@@ -1307,7 +1309,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const [publicPhotoReactionMap, setPublicPhotoReactionMap] = useState<Record<string, boolean>>({})
   const [photoComments, setPhotoComments] = useState<Record<string, CrossPhotoComment[]>>({})
   const [publicPhotoComments, setPublicPhotoComments] = useState<Record<string, CrossPhotoComment[]>>({})
-  const [expandedPhotoId, setExpandedPhotoId] = useState(''),[photoCommentFocus,setPhotoCommentFocus]=useState(0)
+  const [expandedPhotoId, setExpandedPhotoId] = useState(''),[photoCommentFocus,setPhotoCommentFocus]=useState(0),[photoReplyTargets,setPhotoReplyTargets]=useState<Record<string,CrossPhotoComment|null>>({})
   const [photoCommentDrafts, setPhotoCommentDrafts] = useState<Record<string, string>>({})
   const [prayerRequests, setPrayerRequests] = useState<PrayerRequest[]>([])
   const [prayerFilter, setPrayerFilter] = useState<PrayerFilter>('together')
@@ -1374,7 +1376,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const liveSelectedVerseText = readingLanguages.length>1&&comparisonGroups.some(g=>g.aligned)?selectedVerses.map(v=>[`${getVerseDisplayNumber(v)} ${v.text}`,...comparisonGroups.filter(g=>g.aligned).map(g=>g.verses.get(parallelVerseKey(v,parallelMultipleChapters))||'이 절의 본문이 없습니다.')].join('\n')).join('\n\n'):getSelectedVerseText(plan,selectedVerseNumbers)
   const selectedVerseText = savedVerseQuote??liveSelectedVerseText
   const currentUser = getFirebaseAuth().currentUser
-  useEffect(()=>{setPhotoCommentDrafts({});setExpandedPhotoId('')},[currentUser?.uid])
+  useEffect(()=>{setPhotoCommentDrafts({});setExpandedPhotoId('');setPhotoReplyTargets({})},[currentUser?.uid])
   const currentProfile = profileOwner.current === currentUser?.uid ? faithProfile ?? getDefaultProfile(currentUser) : getDefaultProfile(currentUser)
   const canUploadPhoto=canUploadFaithPhoto(currentUser)
   const activeIdentity = aiLoginAccounts.find(account => account.accountId === activityId)
@@ -1941,6 +1943,11 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     return()=>observer.disconnect()
   },[activeTab,devotionView])
 
+  function renderPhotoComments(photo:CrossPhoto,close:()=>void){
+    const photoKey=photo.publicId??photo.id,comments=publicPhotoComments[photoKey]??photoComments[photoKey]??[],target=photoReplyTargets[photoKey]
+    return <DevotionCommentSection key={'comments:'+photoKey} id={'faith-photo-comments-'+photoKey} author={photo.authorName||'작성자'} count={comments.length} loggedIn={!!currentUser} draft={photoCommentDrafts[photoKey]??''} onChange={value=>setPhotoCommentDrafts(drafts=>({...drafts,[photoKey]:value}))} onSave={()=>handlePhotoCommentSave(photoKey)} focusVersion={photoCommentFocus} onSignIn={()=>{close();void onChurchSignIn?.()}} replyTo={target?{id:target.id,name:target.authorName,body:target.body}:undefined} onCancelReply={()=>{setPhotoReplyTargets(targets=>({...targets,[photoKey]:null}));setPhotoCommentFocus(n=>n+1)}}><PhotoComments comments={comments} currentUserId={currentUser?.uid} onReply={comment=>{setPhotoReplyTargets(targets=>({...targets,[photoKey]:comment}));setPhotoCommentFocus(n=>n+1)}} onDelete={comment=>void handleDeletePhotoComment(photoKey,comment)} onUpdate={comment=>void handlePhotoCommentUpdate(photoKey,comment)}/></DevotionCommentSection>
+  }
+
   function startWriting() {
     if(readingBusy)return
     setComposerReference(plan.reference);setComposerTheme(plan.theme)
@@ -2268,9 +2275,16 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
     const usesPublicPhoto = Boolean(photo.ownerUid || photo.publicId)
     const publicId = photo.publicId ?? photo.id
     const ownerUid = photo.ownerUid ?? photo.authorUid ?? currentUser.uid
+    const replyTarget=photoReplyTargets[photoId]
+    let replyMeta:Partial<CrossPhotoComment>={}
+    if(replyTarget){
+      const parent=(await get(ref(getRealtimeDb(),`${usesPublicPhoto?getPublicCrossPhotoCommentsPath(publicId):getUserCrossPhotoCommentsPath(currentUser.uid,photoId)}/${replyTarget.id}`))).val() as CrossPhotoComment|null
+      if(!parent?.authorUid)throw Error('답글을 달 댓글이 삭제되었습니다.')
+      replyMeta={parentCommentId:replyTarget.id,replyToUid:parent.authorUid,replyToName:parent.authorName||'이웃'}
+    }
     const commentRef = push(ref(getRealtimeDb(), usesPublicPhoto ? getPublicCrossPhotoCommentsPath(publicId) : getUserCrossPhotoCommentsPath(currentUser.uid, photoId)))
     await set(commentRef, {
-      authorAvatarUrl,
+      ...replyMeta,authorAvatarUrl,
       authorName,
       activityId,
       authorUid: currentUser.uid,
@@ -2279,10 +2293,12 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       createdAtMs: serverTimestamp(),
     })
     setPhotoCommentDrafts(drafts=>(drafts[photoId]??'').trim()===body?{...drafts,[photoId]:''}:drafts)
+    setPhotoReplyTargets(targets=>targets[photoId]?.id===replyTarget?.id?{...targets,[photoId]:null}:targets)
     await Promise.allSettled([
-      ...(usesPublicPhoto&&commentRef.key?[publishFaithActivity({kind:'comment',ownerUid,actorUid:currentUser.uid,actorName:authorName,targetId:publicId,sourceId:commentRef.key},{db:getRealtimeDb(),uid:getFirebaseAuth().currentUser?.uid})]:[]),
+      ...(usesPublicPhoto&&commentRef.key&&replyMeta.replyToUid?[publishFaithActivity({kind:'reply',ownerUid:replyMeta.replyToUid,actorUid:currentUser.uid,actorName:authorName,targetId:publicId,sourceId:commentRef.key},{db:getRealtimeDb(),uid:getFirebaseAuth().currentUser?.uid})]:[]),
+      ...(usesPublicPhoto&&commentRef.key&&replyMeta.replyToUid!==ownerUid?[publishFaithActivity({kind:'comment',ownerUid,actorUid:currentUser.uid,actorName:authorName,targetId:publicId,sourceId:commentRef.key},{db:getRealtimeDb(),uid:getFirebaseAuth().currentUser?.uid})]:[]),
       runTransaction(ref(getRealtimeDb(),`${usesPublicPhoto?getPublicCrossPhotosPath():getUserCrossPhotosPath(currentUser.uid)}/${usesPublicPhoto?publicId:photoId}/commentCount`),value=>Number(value??0)+1),
-      ...(usesPublicPhoto&&ownerUid===currentUser.uid?[runTransaction(ref(getRealtimeDb(),`${getUserCrossPhotosPath(currentUser.uid)}/${photo.id}/commentCount`),value=>Number(value??0)+1)]:[]),
+      ...(usesPublicPhoto&&ownerUid===currentUser.uid&&photo.sourceType!=='devotion'?[runTransaction(ref(getRealtimeDb(),`${getUserCrossPhotosPath(currentUser.uid)}/${photo.id}/commentCount`),value=>Number(value??0)+1)]:[]),
     ])
   }
 
@@ -2302,7 +2318,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
       Math.max(0, Number(currentValue ?? 0) - 1),
     )
 
-    if (usesPublicPhoto && ownerUid === currentUser.uid && photo) {
+    if (usesPublicPhoto && ownerUid === currentUser.uid && photo && photo.sourceType!=='devotion') {
       await runTransaction(ref(getRealtimeDb(), `${getUserCrossPhotosPath(currentUser.uid)}/${photo.id}/commentCount`), (currentValue) =>
         Math.max(0, Number(currentValue ?? 0) - 1),
       )
@@ -2758,7 +2774,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
             )}
           </div>
         )}
-        {activeTab==='feed'&&<FaithNotificationCenter social={social} preferences={notificationPreferences.values} onFriends={()=>{if(!requestDraftNavigation())return;handleTabChange('profile');setProfileRecordTab('friends')}} onOpen={notice=>{if(!requestDraftNavigation())return;if(notice.kind==='image'&&notice.entryId){handleTabChange('devotion');setSelectedEntryId(notice.entryId);setDevotionView('detail')}else if(notice.kind==='intercession')handleTabChange('church');else if(notice.kind==='reminder')handleTabChange('devotion');else{handleTabChange('feed');setSelectedFeedPhotoId(notice.targetId)}}}/>}
+        {activeTab==='feed'&&<FaithNotificationCenter social={social} preferences={notificationPreferences.values} onFriends={()=>{if(!requestDraftNavigation())return;handleTabChange('profile');setProfileRecordTab('friends')}} onOpen={notice=>{if(!requestDraftNavigation())return;if(notice.kind==='image'&&notice.entryId){handleTabChange('devotion');setSelectedEntryId(notice.entryId);setDevotionView('detail')}else if(notice.kind==='intercession')handleTabChange('church');else if(notice.kind==='reminder')handleTabChange('devotion');else{handleTabChange('feed');setSelectedFeedPhotoId(notice.targetId);if(notice.kind==='comment'||notice.kind==='reply'){setExpandedPhotoId(notice.targetId);setPhotoCommentFocus(n=>n+1)}}}}/>}
       </header>
 
       <main className="faith-content" inert={activityBusy}>
@@ -2918,19 +2934,12 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                             {photo.audience && photo.audience !== 'public' ? null : <ReactionRow
                               commentCount={comments.length || photo.commentCount || 0}
                               commentsExpanded={expandedPhotoId===photoKey} commentsId={'faith-photo-comments-'+photoKey}
-                              onComment={() => {setExpandedPhotoId(photoKey);setPhotoCommentFocus(value=>value+1)}}
+                              onComment={() => {setPhotoReplyTargets(targets=>({...targets,[photoKey]:null}));setExpandedPhotoId(photoKey);setPhotoCommentFocus(value=>value+1)}}
                               onPrayer={() => void handlePhotoPrayerToggle(photo)}
                               prayerCount={photo.prayerCount ?? 0}
                               pressed={reacted}
                             />}
-                            {(!photo.audience || photo.audience === 'public') && expandedPhotoId === photoKey ? (
-                              <DevotionCommentSection key={'comments:'+photoKey} id={'faith-photo-comments-'+photoKey} author={photo.authorName||'작성자'} count={comments.length} loggedIn={!!currentUser} draft={photoCommentDrafts[photoKey]??''} onChange={value=>setPhotoCommentDrafts(drafts=>({...drafts,[photoKey]:value}))} onSave={()=>handlePhotoCommentSave(photoKey)} focusVersion={photoCommentFocus} onSignIn={()=>{close();void onChurchSignIn?.()}}><PhotoComments
-                                comments={comments}
-                                currentUserId={currentUser?.uid}
-                                onDelete={(comment) => void handleDeletePhotoComment(photoKey, comment)}
-                                onUpdate={(comment) => void handlePhotoCommentUpdate(photoKey, comment)}
-                              /></DevotionCommentSection>
-                            ) : null}
+                            {(!photo.audience || photo.audience === 'public') && expandedPhotoId === photoKey ? renderPhotoComments(photo,close) : null}
                           </article>
                         )
 }}
@@ -3665,9 +3674,10 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                     </button>
                   </div>
                 </>
-              ) : selectedFeedPhoto.caption ? (
+              ) : selectedFeedPhoto.caption ? (<>
                 <p style={{ whiteSpace: 'pre-wrap' }}>{selectedFeedPhoto.caption}</p>
-              ) : null}
+              </>) : null}
+                {(!selectedFeedPhoto.audience||selectedFeedPhoto.audience==='public')&&expandedPhotoId===(selectedFeedPhoto.publicId??selectedFeedPhoto.id)&&renderPhotoComments(selectedFeedPhoto,()=>setSelectedFeedPhotoId(''))}
             </div>
           </article>
         </div>
@@ -3848,8 +3858,9 @@ function PhotoComments({
   comments,
   currentUserId,
   onDelete,
-  onUpdate,
+  onUpdate,onReply,
 }: {
+  onReply:(comment:CrossPhotoComment)=>void
   comments: CrossPhotoComment[]
   currentUserId?: string
   onDelete: (comment: CrossPhotoComment) => void
@@ -3857,12 +3868,12 @@ function PhotoComments({
 }) {
   return (
     <section className="faith-comments" aria-label="댓글 목록">
-      {comments.map((comment) => (
-        <article key={comment.id}>
+      {threadComments(comments).map(({comment,reply}) => (
+        <article key={comment.id} data-reply={reply}>
           <Avatar uid={comment.authorUid} name={comment.authorName} size="comment" src={comment.authorAvatarUrl} />
           <div>
             <div><strong>{comment.authorName}</strong><time>{formatRelativeTime(comment.createdAt)}</time></div>
-            <p>{comment.body}</p>
+            {comment.replyToName&&<small className="faith-comment-recipient">↳ {comment.replyToName}님에게</small>}<p>{comment.body}</p><button type="button" className="faith-comment-reply-button" aria-label={comment.authorName+'님 댓글에 답글'} onClick={()=>onReply(comment)}>답글</button>
           </div>
           {comment.authorUid === currentUserId ? (
             <div className="faith-mini-actions">

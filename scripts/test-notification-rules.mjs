@@ -38,3 +38,24 @@ await check(false,'_faithPushKeys','GET',undefined,'alice');await check(false,'f
 await check(true,'faithNotifications/alice/reminder-test','PUT',{kind:'reminder',actorUid:'',actorName:'MOA',title:'묵상 시간',body:'기도해요',targetId:'devotion',createdAt:Date.now()},null,true)
 await check(true,'users/alice/activityNotificationReads/reminder-test','PUT',stamp,'alice')
 console.log('Notification rules: proof of source action, unique immutable event IDs, owner resolution, no forged/duplicate/self messages, private inbox, readable own sent receipt, recipient-only read marking, reminder protection and comment authorship passed.')
+
+const replyPost='reply-proof-post',parentId='parent',replyId='reply'
+await check(true,'crossPhotos/'+replyPost,'PUT',{ownerUid:'alice',authorUid:'alice',sourceType:'devotion'},null,true)
+await check(true,'crossPhotoComments/'+replyPost+'/'+parentId,'PUT',{authorUid:'bob',authorName:'Bob',body:'원래 댓글'},'bob')
+const replyBody={authorUid:'eve',authorName:'Eve',body:'답글',parentCommentId:parentId,replyToUid:'bob',replyToName:'Bob'}
+await check(false,'crossPhotoComments/'+replyPost+'/forged','PUT',{...replyBody,replyToUid:'alice'},'eve')
+await check(false,'crossPhotoComments/'+replyPost+'/missing','PUT',{...replyBody,parentCommentId:'missing'},'eve')
+await check(true,'crossPhotoComments/'+replyPost+'/'+replyId,'PUT',replyBody,'eve')
+await check(false,'crossPhotoComments/'+replyPost+'/'+replyId+'/parentCommentId','PUT','other','eve')
+await check(false,'crossPhotoComments/'+replyPost+'/'+replyId,'PUT',{authorUid:'eve',authorName:'Eve',body:'metadata removed'},'eve')
+const replyNotice={...notice,kind:'reply',ownerUid:'bob',actorUid:'eve',actorName:'Eve',targetId:replyPost,sourceId:replyId,title:'댓글에 답글이 달렸어요',body:'내 댓글에 답글을 남겼어요.'},replyPath='faithNotifications/bob/reply:'+replyPost+':'+replyId
+await check(false,replyPath,'PUT',replyNotice,'alice')
+await check(false,'faithNotifications/alice/reply:'+replyPost+':'+replyId,'PUT',{...replyNotice,ownerUid:'alice'},'eve')
+await check(true,replyPath,'PUT',replyNotice,'eve')
+await check(true,replyPath,'GET',undefined,'bob')
+await check(false,replyPath,'GET',undefined,'alice')
+await check(false,replyPath,'PUT',replyNotice,'eve')
+await check(true,'crossPhotoComments/'+replyPost+'/'+parentId,'DELETE',undefined,'bob')
+await check(true,'crossPhotoComments/'+replyPost+'/'+replyId+'/body','PUT','원댓글 삭제 뒤에도 답글 수정','eve')
+await check(true,'crossPhotoComments/'+replyPost+'/'+replyId,'DELETE',undefined,'eve')
+console.log('Reply rules: exact parent/recipient proof, immutable linkage, no forged/duplicate/self inbox writes, author-only mutation and orphan preservation passed.')
