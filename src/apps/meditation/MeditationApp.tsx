@@ -1,3 +1,4 @@
+import {CollapsiblePraise} from './CollapsiblePraise'
 import {threadComments} from './commentThreads'
 import {DevotionCommentSection} from './DevotionCommentSection'
 import './PassagePicker.css'
@@ -2837,9 +2838,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 <FaithGallery pins={feedPins.pins} loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={selectedPrivateGroup?groupFeed.error:feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} groupLabels={Object.fromEntries(groupFeed.groups.map(g=>[g.key,g.label]))} managedGroups selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
                   view={feedScope} onViewChange={scope => { setFeedScope(scope); setVisibleFeedCount(8) }}
                   onSelectGroup={group => { setSelectedFeedGroup(group); setVisibleFeedCount(8) }} onAddGroup={name=>{void social.createGroup(name).catch(()=>setErrorMessage('그룹을 만들지 못했습니다. 친구 탭에서 다시 시도해주세요.'))}}
-                  limit={visibleFeedCount} sentinelRef={feedLoadMoreRef} header={<>                <section className="faith-youtube-section" aria-labelledby="lunch-praise-title">
-                  <div className="faith-section-head">
-                    <h3 id="lunch-praise-title">하루의 시작 · 오늘의 찬송 추천</h3>
+                  limit={visibleFeedCount} sentinelRef={feedLoadMoreRef} header={<>                <CollapsiblePraise>
+                  <div className="faith-praise-tools">
                     {canEditPraise && (
                       <button className="faith-icon-button" type="button" aria-label="찬송 URL 등록"
                         title="찬송 URL 등록" aria-expanded={isPraiseFormOpen}
@@ -2868,14 +2868,14 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                         allowFullScreen
                         className="faith-youtube"
                         referrerPolicy="strict-origin-when-cross-origin"
-                        src={`${lunchPraiseEmbedUrl}?autoplay=1&mute=1&playsinline=1`}
+                        src={`${lunchPraiseEmbedUrl}?autoplay=1&mute=0&playsinline=1`}
                         title="오늘의 찬송 추천 YouTube 영상"
                       />
                     </>
                   ) : (
                     <p className="faith-muted">재생할 수 있는 찬송이 아직 없습니다. 찬송 URL을 등록해 주세요.</p>
                   )}
-                </section>
+                </CollapsiblePraise>
 
 </>}
                   renderDetail={(photo, close) => {

@@ -216,14 +216,17 @@ it('shows a playable daily praise from historical uploads when today has no entr
  state.praiseBank={'2020-01-01':{videoId:'abcdefghijk'},'2021-02-03':{youtubeUrl:'https://youtu.be/lmnopqrstuv'},invalid:{youtubeUrl:'https://example.com/broken'}}
  const first=render(<MeditationApp/>)
  fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'피드'}))
+ expect(screen.queryByTitle('오늘의 찬송 추천 YouTube 영상')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'오찬추 펼치기'}))
  const player=await screen.findByTitle('오늘의 찬송 추천 YouTube 영상')
  const src=player.getAttribute('src')
  expect(src).toMatch(/^https:\/\/www[.]youtube[.]com\/embed\/(abcdefghijk|lmnopqrstuv)[?]/)
  expect(screen.queryByText('오늘의 찬양을 준비하고 있어요.')).toBeNull()
+ fireEvent.click(screen.getByRole('button',{name:'오찬추 접기'}));expect(screen.queryByTitle('오늘의 찬송 추천 YouTube 영상')).toBeNull()
  first.unmount()
  state.praiseBank=Object.fromEntries(Object.entries(state.praiseBank).reverse())
  render(<MeditationApp/>)
  fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'피드'}))
+ expect(screen.queryByTitle('오늘의 찬송 추천 YouTube 영상')).toBeNull();fireEvent.click(screen.getByRole('button',{name:'오찬추 펼치기'}))
  expect((await screen.findByTitle('오늘의 찬송 추천 YouTube 영상')).getAttribute('src')).toBe(src)
 })
 
@@ -232,6 +235,7 @@ it('refreshes the daily player at Korean midnight even when the library has only
  state.praiseBank={'2020-01-01':{videoId:'abcdefghijk'}}
  render(<MeditationApp/>)
  fireEvent.click(within(screen.getByRole('navigation',{name:'MOA'})).getByRole('button',{name:'피드'}))
+ fireEvent.click(screen.getByRole('button',{name:'오찬추 펼치기'}))
  const previous=await screen.findByTitle('오늘의 찬송 추천 YouTube 영상')
  vi.setSystemTime(new Date('2026-11-19T15:00:00Z'))
  fireEvent.focus(window)
