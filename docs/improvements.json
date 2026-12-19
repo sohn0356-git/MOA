@@ -294,8 +294,8 @@
   {
     "id": "faith-home-three-columns-praise-fold",
     "title": "홈 앨범 3열과 오찬추 기본 접힘·펼칠 때 재생",
-    "body": "홈 앨범을 한 줄 사진 3개로 표시합니다. 오찬추는 기본 접힘으로 두고 펼칠 때만 영상 플레이어를 만들어 자동 재생하며, 다시 접거나 탭을 떠나면 플레이어를 제거합니다. 돌아오면 접힌 상태로 표시합니다.",
+    "body": "홈 앨범을 한 줄 사진 3개로 표시합니다. 오찬추는 기본 접힘으로 두고 펼칠 때만 영상 플레이어를 만들어 자동 재생하며, 다시 접거나 탭을 떠나면 플레이어를 제거합니다. 돌아오면 접힌 상태로 표시합니다. 3열 앨범의 작성자 원형 아바타는 기존보다 10% 작게 표시합니다.",
     "status": "implemented",
-    "evidence": "Reviewed live board (44) and manifest; no duplicate of the combined home layout/fold request. 29 existing editing/gallery tests, production build and theme policy pass. Tests now verify praise absent before expansion, iframe removal on collapse and collapsed remount while preserving daily song choice/midnight refresh. Real mobile Chromium with RTDB verifies first three tile bounds share a row, fourth moves down; no iframe or YouTube request while collapsed; one autoplay request on expand, iframe cleanup on collapse and collapsed return from another tab. No horizontal overflow/runtime errors. Screenshot reviewed. No schema/rule/backend changes."
+    "evidence": "Reviewed live board (44) and manifest; no duplicate of the combined home layout/fold request. 29 existing editing/gallery tests, production build and theme policy pass. Tests now verify praise absent before expansion, iframe removal on collapse and collapsed remount while preserving daily song choice/midnight refresh. Real mobile Chromium with RTDB verifies first three tile bounds share a row, fourth moves down; no iframe or YouTube request while collapsed; one autoplay request on expand, iframe cleanup on collapse and collapsed return from another tab. No horizontal overflow/runtime errors. Screenshot reviewed. No schema/rule/backend changes. Avatar size follow-up: reviewed live board (45), reused this home layout item. Scoped the gallery author button to scale(.9) from its upper-left anchor: 36px renders as 32.4px with avatar artwork/border scaled together, preserving the crop and author-dialog size. Production build, theme policy and diff check pass. Reversible CSS-only change; no new tests added."
   }
 ]
