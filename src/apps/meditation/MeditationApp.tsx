@@ -1,3 +1,5 @@
+import {useAdminDevotions} from './useAdminDevotions'
+import {canReadAllDevotions,mergeAdminDevotions} from './adminDevotions'
 import {CollapsiblePraise} from './CollapsiblePraise'
 import {threadComments} from './commentThreads'
 import {DevotionCommentSection} from './DevotionCommentSection'
@@ -1386,6 +1388,8 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const applicationDiaryCount=useApplicationDiaryCount(currentUser?.uid||'',activeTab==='profile')
   const social=useFaithConnections(currentUser?.uid||'',authorName)
   const groupFeed=useGroupFeed(currentUser?.uid||'',social.friends,social.groups)
+  const isAdminReader=canReadAllDevotions(currentUser),adminFeed=useAdminDevotions(currentUser?.uid||'',activeTab==='feed')
+  const readableGroups=[...groupFeed.groups,...adminFeed.groups.filter(group=>!groupFeed.groups.some(g=>g.key===group.key))]
   const notificationPreferences=useNotificationPreferences(currentUser?.uid||'')
   const canSave = devotionView === 'edit' ? Boolean(mind.trim() || apply.trim() || prayerText.trim()) : Boolean(mind.trim())
   const mindCharacterCount = getCharacterCount(mind)
@@ -1460,13 +1464,14 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const standaloneProfilePhotos=crossPhotos.filter(photo=>!photo.sourceEntryId||!entries.some(entry=>entry.id===photo.sourceEntryId))
   const ownFeedPhotos = useMemo(() => buildPersonalFeed([...publicCrossPhotos, ...crossPhotos], entries, currentUser?.uid), [publicCrossPhotos, crossPhotos, entries, currentUser?.uid])
   const feedPins=useFeedPins(currentUser?.uid||'')
-  const selectedPrivateGroup=groupFeed.groups.find(g=>g.key===selectedFeedGroup)
-  const galleryPhotos: CrossPhoto[] = feedScope==='mine'?ownFeedPhotos:selectedPrivateGroup?buildGroupGallery(selectedPrivateGroup,publicCrossPhotos,groupFeed.photos,ownFeedPhotos,currentUser?.uid||''):selectedFeedGroup?[]:publicCrossPhotos
+  const allReadableFeedPhotos=useMemo(()=>isAdminReader?mergeAdminDevotions(publicCrossPhotos,adminFeed.photos):publicCrossPhotos,[isAdminReader,publicCrossPhotos,adminFeed.photos])
+  const selectedPrivateGroup=readableGroups.find(g=>g.key===selectedFeedGroup)
+  const galleryPhotos: CrossPhoto[] = feedScope==='mine'?ownFeedPhotos:selectedPrivateGroup?buildGroupGallery(selectedPrivateGroup,publicCrossPhotos,[...groupFeed.photos,...adminFeed.photos.filter(p=>p.groupKey===selectedPrivateGroup.key)],ownFeedPhotos,currentUser?.uid||''):selectedFeedGroup?[]:allReadableFeedPhotos
   const visibleGalleryPhotos=useMemo(()=>groupGalleryDates(galleryPhotos.filter(p=>feedScope==='mine'||!!selectedPrivateGroup||!selectedFeedGroup||normalizeFeedGroup(p.groupName)===selectedFeedGroup),visibleFeedCount,feedPins.pins).flatMap(group=>group.photos),[galleryPhotos,feedScope,selectedFeedGroup,visibleFeedCount,feedPins.pins])
   const feedAuthorAvatars=useFeedAuthorAvatars([...(openedAuthor?[openedAuthor]:[]),...visibleGalleryPhotos],currentUser?.uid||'')
-  const publicGroupNames = groupFeed.groups.map(g=>g.key)
+  const publicGroupNames = readableGroups.map(g=>g.key)
   const selectedProfilePhoto = crossPhotos.find((photo) => photo.id === selectedProfilePhotoId) ?? null
-  const selectedFeedPhoto = publicCrossPhotos.find((photo) => (photo.publicId ?? photo.id) === selectedFeedPhotoId) ?? null
+  const selectedFeedPhoto = allReadableFeedPhotos.find((photo) => (photo.publicId ?? photo.id) === selectedFeedPhotoId) ?? null
   const editingFeedPhoto = galleryPhotos.find((photo) => (photo.publicId ?? photo.id) === editingFeedPhotoId) ?? null
   const selectedPrayer = visiblePrayerRequests.find((request) => request.id === selectedPrayerId) ?? null
   const selectedQuestion = visibleFaithQuestions.find((question) => question.id === selectedQuestionId) ?? null
@@ -2835,7 +2840,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
               </section>
             ) : (
               <>
-                <FaithGallery pins={feedPins.pins} loading={feedScope==='public'?publicFeedState==='loading':!startupData.entries} error={selectedPrivateGroup?groupFeed.error:feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>setFeedAttempt(value=>value+1)} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} groupLabels={Object.fromEntries(groupFeed.groups.map(g=>[g.key,g.label]))} managedGroups selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
+                <FaithGallery allLabel={isAdminReader?'전체 글':'전체 공개'} pins={feedPins.pins} loading={isAdminReader&&adminFeed.loading||(feedScope==='public'?publicFeedState==='loading':!startupData.entries)} error={isAdminReader&&adminFeed.error?adminFeed.error:selectedPrivateGroup?groupFeed.error:feedScope==='public'&&publicFeedState==='error'?'피드에 연결하지 못했어요.':undefined} onRetry={()=>{setFeedAttempt(value=>value+1);adminFeed.retry()}} renderAuthor={photo=>authorUid(photo)?<button type="button" className="faith-gallery-author" aria-label={(photo.authorName||'이웃')+' 작성자 보기'} onClick={()=>setOpenedAuthor(photo)}><FeedAuthorAvatar photo={photo} profile={feedAuthorAvatars[authorUid(photo)]}/></button>:null} photos={galleryPhotos} groups={publicGroupNames} groupLabels={Object.fromEntries(readableGroups.map(g=>[g.key,g.label]))} managedGroups selectedGroup={feedScope === 'mine' ? '' : selectedFeedGroup}
                   view={feedScope} onViewChange={scope => { setFeedScope(scope); setVisibleFeedCount(8) }}
                   onSelectGroup={group => { setSelectedFeedGroup(group); setVisibleFeedCount(8) }} onAddGroup={name=>{void social.createGroup(name).catch(()=>setErrorMessage('그룹을 만들지 못했습니다. 친구 탭에서 다시 시도해주세요.'))}}
                   limit={visibleFeedCount} sentinelRef={feedLoadMoreRef} header={<>                <CollapsiblePraise>
@@ -3501,7 +3506,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
             </section>
           </section>
         ) : null}
-      {openedAuthor&&<FeedAuthorDialog photo={openedAuthor} photos={publicCrossPhotos} profile={feedAuthorAvatars[authorUid(openedAuthor)]} viewerUid={currentUser?.uid||''} onClose={()=>setOpenedAuthor(null)} onSignIn={onChurchSignIn} social={social}/>}
+      {openedAuthor&&<FeedAuthorDialog photo={openedAuthor} photos={allReadableFeedPhotos} profile={feedAuthorAvatars[authorUid(openedAuthor)]} viewerUid={currentUser?.uid||''} onClose={()=>setOpenedAuthor(null)} onSignIn={onChurchSignIn} social={social}/>}
       </main>
 
       {isDateSheetOpen ? (

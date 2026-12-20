@@ -63,5 +63,5 @@ it('stores a restricted group only on the owner source and withdraws its old pub
  const patch=commit.mock.calls[0][0]
  expect(patch['users/owner/meditationEntries/entry1'].groupId).toBe('family')
  expect(patch['crossPhotos/devotion_owner_entry1']).toBeNull()
- expect(Object.keys(patch)).toHaveLength(2)
+ expect(Object.keys(patch)).toHaveLength(3);expect(patch['faithDevotionAuthors/owner']).toBe(true)
 })

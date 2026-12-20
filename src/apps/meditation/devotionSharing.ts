@@ -39,6 +39,7 @@ export async function persistSharedDevotion(
 ) {
   const previous = await readShare(devotionShareId(uid, entry.id))
   await commit({
+    ['faithDevotionAuthors/' + uid]:true,
     ['users/' + uid + '/meditationEntries/' + entry.id]: source,
     ...devotionShareUpdates(uid, entry, previous),
   })

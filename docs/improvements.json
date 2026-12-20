@@ -297,5 +297,12 @@
     "body": "홈 앨범을 한 줄 사진 3개로 표시합니다. 오찬추는 기본 접힘으로 두고 펼칠 때만 영상 플레이어를 만들어 자동 재생하며, 다시 접거나 탭을 떠나면 플레이어를 제거합니다. 돌아오면 접힌 상태로 표시합니다. 3열 앨범의 작성자 원형 아바타는 기존보다 10% 작게 표시합니다.",
     "status": "implemented",
     "evidence": "Reviewed live board (44) and manifest; no duplicate of the combined home layout/fold request. 29 existing editing/gallery tests, production build and theme policy pass. Tests now verify praise absent before expansion, iframe removal on collapse and collapsed remount while preserving daily song choice/midnight refresh. Real mobile Chromium with RTDB verifies first three tile bounds share a row, fourth moves down; no iframe or YouTube request while collapsed; one autoplay request on expand, iframe cleanup on collapse and collapsed return from another tab. No horizontal overflow/runtime errors. Screenshot reviewed. No schema/rule/backend changes. Avatar size follow-up: reviewed live board (45), reused this home layout item. Scoped the gallery author button to scale(.9) from its upper-left anchor: 36px renders as 32.4px with avatar artwork/border scaled together, preserving the crop and author-dialog size. Production build, theme policy and diff check pass. Reversible CSS-only change; no new tests added."
+  },
+  {
+    "id": "faith-ai-admin-devotion-read",
+    "title": "AI 관리자 계정의 비공개·미가입 그룹 묵상 읽기",
+    "body": "실제 AI 계정(ai01~ai10)은 관리자처럼 서버에 저장된 나만 보기와 미가입 그룹 묵상도 전체 글 및 그룹 목록에서 읽을 수 있습니다. 일반 계정의 공개 범위와 다른 사람 글 수정·삭제 제한은 유지합니다. 기존 글은 작성자 색인을 초기화하고 이후 저장되는 글은 자동 등록합니다.",
+    "status": "implemented",
+    "evidence": "Reviewed live board (45 items) and manifest; no duplicate AI administrator reading request. Full 330 tests, production build and theme policy pass. RTDB emulator tests verify canonical AI all-audience reads, regular/guest/lookalike denial, no root/profile read or foreign edit/delete, owner-only discovery registration; existing group/image/Storage checks pass. Actual mobile Chromium verifies private/nonmember-group feed and filtering, read-only controls, account-switch isolation and no public-cache export. Existing-author index backfill is included in database deployment; future source writes register the owner atomically. No content is republished publicly and no new Cloud Function is required. See docs/admin-devotion-reading.md."
   }
 ]

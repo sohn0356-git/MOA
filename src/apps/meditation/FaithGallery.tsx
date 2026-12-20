@@ -5,8 +5,8 @@ import './FaithGallery.css'
 import {groupGalleryDates,galleryDateLabel,galleryPinTime,type GalleryPins} from './galleryDates'
 
 type Photo = { id: string; publicId?: string; imageUrl: string; caption: string; authorName?: string; groupName?: string; selectedDate?:string;createdAt?:string;audience?:string;ownerUid?:string;authorUid?:string }
-export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry,pins={},groupLabels={},managedGroups=false }: {
-  groupLabels?:Record<string,string>;managedGroups?:boolean;pins?:GalleryPins;loading?:boolean;error?:string;onRetry?:()=>void;
+export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, onSelectGroup, onAddGroup, header, renderDetail, limit, sentinelRef, view = 'public', onViewChange,renderAuthor,loading=false,error,onRetry,pins={},groupLabels={},managedGroups=false,allLabel='전체 공개' }: {
+  allLabel?:string;groupLabels?:Record<string,string>;managedGroups?:boolean;pins?:GalleryPins;loading?:boolean;error?:string;onRetry?:()=>void;
   renderAuthor?:(photo:T)=>ReactNode; photos: T[]; groups: string[]; selectedGroup: string; onSelectGroup: (group: string) => void
   onAddGroup: (group: string) => void; header: ReactNode; renderDetail: (photo: T, close: () => void) => ReactNode
   limit: number; sentinelRef: Ref<HTMLDivElement>; view?: 'public' | 'mine'; onViewChange?: (view: 'public' | 'mine') => void
@@ -38,7 +38,7 @@ export function FaithGallery<T extends Photo>({ photos, groups, selectedGroup, o
       
       {onViewChange && <button type="button" className="faith-book-spine" aria-pressed={view === 'mine'} onClick={() => onViewChange('mine')}><span className="faith-group-avatar"><UserRound aria-hidden="true" /></span><span className="faith-group-label">내 글</span></button>}
       {['', ...allGroups].map(group => <button type="button" key={group} className="faith-book-spine" aria-pressed={view === 'public' && selectedGroup === group}
-        onClick={() => { onViewChange?.('public'); onSelectGroup(group) }}><span className="faith-group-avatar">{group ? <FolderHeart aria-hidden="true" /> : <Images aria-hidden="true" />}</span><span className="faith-group-label">{group ? groupLabels[group]||group : '전체 공개'}</span></button>)}
+        onClick={() => { onViewChange?.('public'); onSelectGroup(group) }}><span className="faith-group-avatar">{group ? <FolderHeart aria-hidden="true" /> : <Images aria-hidden="true" />}</span><span className="faith-group-label">{group ? groupLabels[group]||group : allLabel}</span></button>)}
       <button type="button" className="faith-group-add" aria-label="피드 그룹 추가" title="피드 그룹 추가" onClick={() => setAdding(!adding)}><Plus aria-hidden="true" /></button>
     </nav>
     </aside>

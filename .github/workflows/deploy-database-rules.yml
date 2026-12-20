@@ -8,6 +8,7 @@ on:
       - database.rules.json
       - storage.rules
       - functions/scripts/deploy-storage-rules.mjs
+      - functions/scripts/index-devotion-authors.mjs
       - scripts/test-storage-deployment.mjs
       - firebase.json
       - firebase.rules-test.json
@@ -45,7 +46,7 @@ jobs:
           npm_config_fund: 'false'
           npm_config_fetch_retries: '1'
           npm_config_fetch_timeout: '30000'
-        run: npx firebase-tools@latest emulators:exec --only database,storage --project demo-moa --config firebase.rules-test.json "node scripts/test-group-sharing-rules.mjs && node scripts/test-feed-pin-rules.mjs && node scripts/test-storage-rules.mjs && node scripts/test-image-notification-rules.mjs && node scripts/test-reminder-rules.mjs && node scripts/test-notification-rules.mjs && node scripts/test-friend-rules.mjs && node scripts/test-sanctuary-rules.mjs && node scripts/test-devotion-image-rules.mjs && node scripts/test-suggestion-rules.mjs && node scripts/test-question-rules.mjs && node scripts/test-ai-city-rules.mjs && node scripts/test-city-image-rules.mjs && node scripts/test-city-space-rules.mjs"
+        run: npx firebase-tools@latest emulators:exec --only database,storage --project demo-moa --config firebase.rules-test.json "node scripts/test-admin-devotion-rules.mjs && node scripts/test-group-sharing-rules.mjs && node scripts/test-feed-pin-rules.mjs && node scripts/test-storage-rules.mjs && node scripts/test-image-notification-rules.mjs && node scripts/test-reminder-rules.mjs && node scripts/test-notification-rules.mjs && node scripts/test-friend-rules.mjs && node scripts/test-sanctuary-rules.mjs && node scripts/test-devotion-image-rules.mjs && node scripts/test-suggestion-rules.mjs && node scripts/test-question-rules.mjs && node scripts/test-ai-city-rules.mjs && node scripts/test-city-image-rules.mjs && node scripts/test-city-space-rules.mjs"
 
       - name: Test Storage deployment requests
         run: node scripts/test-storage-deployment.mjs
@@ -65,6 +66,12 @@ jobs:
           FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
         run: npx firebase-tools@latest deploy --only database --project "$FIREBASE_PROJECT_ID" --non-interactive
+
+      - name: Index existing devotion authors for administrator reads
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/firebase-service-account.json
+        run: node functions/scripts/index-devotion-authors.mjs
 
       - name: Deploy and verify Storage rules
         env:
