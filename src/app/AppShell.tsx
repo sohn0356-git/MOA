@@ -1,3 +1,5 @@
+import {EmailAuthProvider,reauthenticateWithCredential,updatePassword,type User} from "firebase/auth"
+import {SanctuaryDialog} from "../apps/meditation/SanctuaryDialog"
 import {AppInstallTip} from '../components/AppInstallTip'
 import {FriendPresenceRuntime,stopAppPresence} from '../components/FriendPresenceRuntime'
 import {DevotionReminderRuntime} from '../components/DevotionReminderRuntime'
@@ -73,11 +75,62 @@ export function AppShell(){
 
             </div>
           )
-        } profileActions={(user||activityId)?<button className="faith-entry-google" type="button" disabled={isAuthMutating||activity.isLoading||activity.isSwitching} onClick={()=>void handleSignOut()}>로그아웃</button>:null} />
+        } profileActions={(user||activityId)?<>
+          {user?.email && user.providerData?.some(p=>p.providerId==="password") && !aiLoginAccounts.some(a=>a.email===user.email) && <ChangePassword key={user.uid} user={user} disabled={isAuthMutating||activity.isLoading||activity.isSwitching}/>}
+          <button className="faith-entry-google" type="button" disabled={isAuthMutating||activity.isLoading||activity.isSwitching} onClick={()=>void handleSignOut()}>로그아웃</button></>:null} />
       </main>
       <AppInstallTip uid={user?.uid||''} ready={!activity.isLoading&&!activity.isSwitching&&!showLaunch&&!isUpdating&&!emailOpen&&!isAuthLoading&&!isAuthMutating&&!googlePending}/>
       <NotificationPermissionIntro ready={!showLaunch&&!isUpdating&&!emailOpen&&!isAuthLoading&&!isAuthMutating&&!googlePending}/>
       {emailOpen&&<EmailAuthDialog onGoogle={()=>void handleGoogleSignIn().catch(()=>{})} error={authError} onClose={()=>setEmailOpen(false)} onSubmit={handleEmailSignIn}/>}
       </>
     )
+}
+
+function ChangePassword({user,disabled}:{user:User;disabled:boolean}){
+ const [state,setState]=useState<'closed'|'editing'|'saving'|'done'>('closed')
+ const [error,setError]=useState('')
+ const saving=state==='saving'
+ async function submit(form:HTMLFormElement){
+  if(saving||!user.email||disabled)return
+  const data=new FormData(form)
+  const current=String(data.get('current'))
+  const next=String(data.get('next'))
+  if(next.length<6)return setError('새 비밀번호를 6자 이상 입력해주세요.')
+  if(next!==data.get('confirm'))return setError('새 비밀번호가 서로 다릅니다.')
+  if(next===current)return setError('현재 비밀번호와 다른 비밀번호를 입력해주세요.')
+  setError('')
+  setState('saving')
+  try{
+   await reauthenticateWithCredential(user,EmailAuthProvider.credential(user.email,current))
+   await updatePassword(user,next)
+   setState('done')
+  }catch(err){
+   const messages:Record<string,string>={
+    'auth/invalid-credential':'현재 비밀번호를 확인해주세요.',
+    'auth/wrong-password':'현재 비밀번호를 확인해주세요.',
+    'auth/too-many-requests':'시도 횟수가 많습니다. 잠시 후 다시 시도해주세요.',
+    'auth/network-request-failed':'인터넷 연결을 확인해주세요.',
+    'auth/weak-password':'더 안전한 새 비밀번호를 입력해주세요.',
+    'auth/password-does-not-meet-requirements':'새 비밀번호가 보안 기준에 맞지 않습니다.'
+   }
+   setError(messages[(err as {code:string}).code]||'비밀번호를 변경하지 못했습니다. 다시 로그인한 후 시도해주세요.')
+   setState('editing')
+  }
+ }
+ return <>
+  <button type="button" className="faith-entry-google" disabled={disabled} onClick={()=>{setError('');setState('editing')}}>비밀번호 변경</button>
+  {state!=='closed'&&<SanctuaryDialog open title="비밀번호 변경" className="faith-email-dialog" onClose={()=>{if(!saving)setState('closed')}}>
+   {state==='done'?<>
+    <p role="status">비밀번호가 변경되었습니다.</p>
+    <button type="button" className="faith-email-submit" onClick={()=>setState('closed')}>확인</button>
+   </>:<form className="faith-email-form" aria-busy={saving} onSubmit={event=>{event.preventDefault();void submit(event.currentTarget)}}>
+    <input type="hidden" autoComplete="username" value={user.email||''}/>
+    <label><span>현재 비밀번호</span><input required type="password" name="current" autoComplete="current-password" disabled={saving}/></label>
+    <label><span>새 비밀번호 (6자 이상)</span><input required type="password" name="next" autoComplete="new-password" disabled={saving}/></label>
+    <label><span>새 비밀번호 확인</span><input required type="password" name="confirm" autoComplete="new-password" disabled={saving}/></label>
+    {error&&<p role="alert" className="faith-email-error">{error}</p>}
+    <button type="submit" className="faith-email-submit" disabled={saving||disabled}>{saving?'변경 중…':'변경하기'}</button>
+   </form>}
+  </SanctuaryDialog>}
+ </>
 }
