@@ -1,3 +1,4 @@
+import {AppInstallTip} from '../components/AppInstallTip'
 import {FriendPresenceRuntime,stopAppPresence} from '../components/FriendPresenceRuntime'
 import {DevotionReminderRuntime} from '../components/DevotionReminderRuntime'
 import {NotificationPermissionIntro} from '../components/NotificationPermissionIntro'
@@ -74,6 +75,7 @@ export function AppShell(){
           )
         } profileActions={(user||activityId)?<button className="faith-entry-google" type="button" disabled={isAuthMutating||activity.isLoading||activity.isSwitching} onClick={()=>void handleSignOut()}>로그아웃</button>:null} />
       </main>
+      <AppInstallTip uid={user?.uid||''} ready={!activity.isLoading&&!activity.isSwitching&&!showLaunch&&!isUpdating&&!emailOpen&&!isAuthLoading&&!isAuthMutating&&!googlePending}/>
       <NotificationPermissionIntro ready={!showLaunch&&!isUpdating&&!emailOpen&&!isAuthLoading&&!isAuthMutating&&!googlePending}/>
       {emailOpen&&<EmailAuthDialog onGoogle={()=>void handleGoogleSignIn().catch(()=>{})} error={authError} onClose={()=>setEmailOpen(false)} onSubmit={handleEmailSignIn}/>}
       </>

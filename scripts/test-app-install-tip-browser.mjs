@@ -1,0 +1,25 @@
+import assert from 'node:assert/strict'
+import {mkdir,writeFile,readFile,rm} from 'node:fs/promises'
+import {createServer} from 'vite'
+import react from '@vitejs/plugin-react'
+import {chromium} from 'playwright'
+const folder='.install-tip-smoke'
+await mkdir(folder,{recursive:true});await mkdir('test-results/install-tip',{recursive:true})
+await writeFile(folder+'/index.html','<html lang="ko"><meta name="viewport" content="width=device-width,initial-scale=1"><div id="root"></div><script type="module" src="./main.tsx"></script></html>')
+await writeFile(folder+'/main.tsx',`import React,{useState}from'react';import{createRoot}from'react-dom/client';import'../src/index.css';import{AppInstallTip}from'../src/components/AppInstallTip';function Demo(){const[uid,setUid]=useState('');return <><main style={{padding:24}}><h1>MOA</h1><button onClick={()=>setUid('install-test-user')}>로그인</button></main><AppInstallTip uid={uid} ready/></>}createRoot(document.getElementById('root')).render(<Demo/>)`)
+const server=await createServer({configFile:false,root:process.cwd(),plugins:[{name:'smoke-root-theme',transformIndexHtml:{order:'pre',handler:async html=>html.replace('__MOA_ROOT_THEME__',await readFile('src/assets/faith/brand.css','utf8'))}},react()],optimizeDeps:{entries:[folder+'/index.html']},server:{host:'127.0.0.1',port:4196,strictPort:true}});await server.listen()
+const browser=await chromium.launch({headless:true,executablePath:'/usr/bin/chromium'}),errors=[]
+const url='http://127.0.0.1:4196/'+folder+'/index.html'
+const ios='Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',android='Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36'
+async function pageFor(userAgent){const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,userAgent}),page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));await page.goto(url);return{context,page}}
+try{
+ const phone=await pageFor(ios),page=phone.page
+ await page.waitForTimeout(900);assert.equal(await page.getByRole('dialog').count(),0)
+ await page.getByRole('button',{name:'로그인',exact:true}).click();await page.evaluate(()=>{const dialog=document.createElement('dialog');dialog.id='permission';dialog.textContent='알림 권한 안내';document.body.append(dialog);dialog.showModal()});await page.waitForTimeout(1000);assert.equal(await page.getByText('모아를 홈 화면에 추가해보세요',{exact:true}).count(),0)
+ await page.evaluate(()=>{document.querySelector('#permission').close();document.querySelector('#permission').remove()});const tip=page.getByRole('dialog',{name:'모아를 홈 화면에 추가해보세요'});await tip.waitFor();assert.ok((await tip.innerText()).includes('Safari의 공유'));const bounds=await tip.boundingBox();assert.ok(bounds.y>=0&&bounds.y+bounds.height<=844-80);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);await page.screenshot({path:'test-results/install-tip/iphone.png'})
+ await page.getByRole('button',{name:'확인했어요'}).click();await page.reload();await page.getByRole('button',{name:'로그인',exact:true}).click();await page.waitForTimeout(1000);assert.equal(await page.getByRole('dialog').count(),0)
+ const robot=await pageFor(android);await robot.page.evaluate(()=>{window.installCalls=0;const event=new Event('beforeinstallprompt',{cancelable:true});Object.assign(event,{prompt:async()=>{window.installCalls++},userChoice:Promise.resolve({outcome:'accepted'})});window.dispatchEvent(event)});await robot.page.getByRole('button',{name:'로그인',exact:true}).click();await robot.page.getByRole('button',{name:'앱 설치',exact:true}).waitFor();assert.equal(await robot.page.evaluate(()=>window.installCalls),0);await robot.page.screenshot({path:'test-results/install-tip/android.png'});await robot.page.getByRole('button',{name:'앱 설치',exact:true}).click();await robot.page.getByRole('dialog').waitFor({state:'hidden'});assert.equal(await robot.page.evaluate(()=>window.installCalls),1)
+ const fallback=await pageFor(android);await fallback.page.getByRole('button',{name:'로그인',exact:true}).click();await fallback.page.getByRole('dialog').waitFor();assert.equal(await fallback.page.getByRole('button',{name:'앱 설치',exact:true}).count(),0);assert.ok((await fallback.page.getByRole('dialog').innerText()).includes('⋮ 메뉴'))
+ const installed=await browser.newContext({viewport:{width:390,height:844},userAgent:ios});await installed.addInitScript(()=>Object.defineProperty(navigator,'standalone',{value:true}));const home=await installed.newPage();await home.goto(url);await home.getByRole('button',{name:'로그인',exact:true}).click();await home.waitForTimeout(1000);assert.equal(await home.getByRole('dialog').count(),0)
+ assert.deepEqual(errors,[]);console.log('Install tips: iPhone/Android layout, guest suppression, modal queue, one-time dismissal across reload, native prompt only on user click, manual fallback and standalone suppression passed.')
+}finally{await browser.close();await server.close();await rm(folder,{recursive:true,force:true})}
