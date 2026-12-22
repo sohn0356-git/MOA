@@ -9,3 +9,40 @@ for(const uid of ['ai01','ai10']){await check(true,'faithDevotionAuthors','GET',
 for(const uid of ['reader','ai11',null]){await check(false,'faithDevotionAuthors','GET',undefined,uid);await check(false,path,'GET',undefined,uid);await check(false,path+'/private','GET',undefined,uid);await check(false,path+'/group','GET',undefined,uid)}
 await check(false,'faithDevotionAuthors/'+owner,'PUT',true,'reader');await check(false,'faithDevotionAuthors/'+owner,'DELETE',undefined,owner)
 console.log('Admin devotion rules: canonical AI UIDs read all audiences, ordinary/guest/AI-lookalike denied; no broader profile access or foreign edits/deletes, owner-only discovery registration passed.')
+
+const grants='faithReaderGrants/', target=grants+'reader'
+const grant={issuer:'ai01',since:{'.sv':'timestamp'}}
+const friendship='friendRequests/reader__ai01'
+await check(false,'faithAdminIssuers/ai01','PUT',true,'ai01')
+await check(false,target,'PUT',grant,'ai01')
+await check(true,'faithAdminIssuers/ai01','PUT',true,null,true)
+await check(false,target,'PUT',grant,'ai01')
+await check(true,friendship,'PUT',{from:'reader',to:'ai01',status:'accepted',updatedAt:1},null,true)
+await check(false,target,'PUT',grant,'reader')
+await check(true,target,'PUT',grant,'ai01')
+await check(true,'faithDevotionAuthors','GET',undefined,'reader')
+await check(true,path,'GET',undefined,'reader')
+await check(false,path+'/private/mind','PUT','edit','reader')
+await check(false,grants+'other','PUT',grant,'reader')
+await check(false,target,'DELETE',undefined,'ai02')
+await check(true,friendship,'DELETE',undefined,null,true)
+await check(false,path,'GET',undefined,'reader')
+await check(true,friendship,'PUT',{from:'reader',to:'ai01',status:'accepted',updatedAt:{'.sv':'timestamp'}},null,true)
+await check(false,path,'GET',undefined,'reader')
+await check(true,target,'DELETE',undefined,'ai01')
+await check(true,target,'PUT',grant,'ai01')
+await check(true,target,'DELETE',undefined,'ai01')
+await check(false,path,'GET',undefined,'reader')
+await check(true,friendship,'DELETE',undefined,null,true)
+await check(true,'faithAdminIssuers/ai01','DELETE',undefined,null,true)
+const reverse='friendRequests/ai10__reader'
+await check(true,reverse,'PUT',{from:'ai10',to:'reader',status:'accepted',updatedAt:1},null,true)
+const reverseGrant={issuer:'ai10',since:{'.sv':'timestamp'}}
+await check(false,target,'PUT',reverseGrant,'ai10')
+await check(true,'faithAdminIssuers/ai10','PUT',true,null,true)
+await check(true,target,'PUT',reverseGrant,'ai10')
+await check(true,path+'/private','GET',undefined,'reader')
+await check(true,'faithAdminIssuers/ai10','DELETE',undefined,null,true)
+await check(false,path,'GET',undefined,'reader')
+await check(true,target,'DELETE',undefined,null,true)
+await check(true,reverse,'DELETE',undefined,null,true)

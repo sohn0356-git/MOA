@@ -1,11 +1,11 @@
 import {useEffect,useState,useCallback} from 'react'
 import {onValue,ref} from 'firebase/database'
 import {getFaithDb} from '../../services/faithSession'
-import {canReadAllDevotions,adminSourcePhotos} from './adminDevotions'
+import {adminSourcePhotos} from './adminDevotions'
 import type {FeedPhoto} from './personalFeed'
 import {groupFeedKey,type FeedGroup} from './useGroupFeed'
 export function useAdminDevotions(uid:string,enabled:boolean){
- const allowed=enabled&&canReadAllDevotions({uid}),[attempt,setAttempt]=useState(0)
+ const allowed=enabled&&Boolean(uid),[attempt,setAttempt]=useState(0)
  const [state,setState]=useState({uid:'',photos:[] as FeedPhoto[],groups:[] as FeedGroup[],loading:false,error:''})
  useEffect(()=>{let alive=true;setState({uid,photos:[],groups:[],loading:allowed,error:''});if(!allowed)return
   const db=getFaithDb(),posts=new Map<string,FeedPhoto[]>(),stops=new Map<string,()=>void>(),pending=new Set<string>();let error=''

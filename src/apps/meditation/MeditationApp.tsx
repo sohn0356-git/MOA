@@ -1,5 +1,6 @@
 import {useAdminDevotions} from './useAdminDevotions'
-import {canReadAllDevotions,mergeAdminDevotions} from './adminDevotions'
+import {useReaderAccess,ReaderControls} from './ReaderAccess'
+import {mergeAdminDevotions} from './adminDevotions'
 import {CollapsiblePraise} from './CollapsiblePraise'
 import {threadComments} from './commentThreads'
 import {DevotionCommentSection} from './DevotionCommentSection'
@@ -1388,7 +1389,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
   const applicationDiaryCount=useApplicationDiaryCount(currentUser?.uid||'',activeTab==='profile')
   const social=useFaithConnections(currentUser?.uid||'',authorName)
   const groupFeed=useGroupFeed(currentUser?.uid||'',social.friends,social.groups)
-  const isAdminReader=canReadAllDevotions(currentUser),adminFeed=useAdminDevotions(currentUser?.uid||'',activeTab==='feed')
+  const isAdminReader=useReaderAccess(social),adminFeed=useAdminDevotions(currentUser?.uid||'',isAdminReader&&activeTab==='feed')
   const readableGroups=[...groupFeed.groups,...adminFeed.groups.filter(group=>!groupFeed.groups.some(g=>g.key===group.key))]
   const notificationPreferences=useNotificationPreferences(currentUser?.uid||'')
   const canSave = devotionView === 'edit' ? Boolean(mind.trim() || apply.trim() || prayerText.trim()) : Boolean(mind.trim())
@@ -3085,7 +3086,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                 {canUploadPhoto?<DevotionImagePicker value={devotionImage} onChange={setDevotionImage} onBusyChange={setIsDevotionImagePreparing} disabled={isSaving}/>:<DevotionImage value={devotionImage}/>}
                 <label className="faith-field"><span>공개 범위</span><select aria-label="묵상 공개 범위" value={audience==='group'?'group:'+groupId:audience} onChange={event=>{const value=event.target.value;if(value.startsWith('group:')){setAudience('group');setGroupId(value.slice(6))}else{setAudience(value as Audience);setGroupId('')}}}>
                   <option value="private">나만 보기</option><option value="public">전체 공개</option>{social.groups.map(group=><option key={group.id} value={'group:'+group.id}>{group.name}</option>)}
-                </select></label><p className="faith-helper">{audience==='group'?'선택한 그룹에 등록된 친구에게만 보입니다.':audience==='public'?'전체 공개 피드에 게시됩니다.':'나만 볼 수 있습니다.'}</p>
+                </select></label><p className="faith-helper">{audience==='group'?'선택한 그룹의 친구와 관리자만 볼 수 있습니다.':audience==='public'?'전체 공개 피드에 게시됩니다.':'다른 일반 사용자에게는 숨겨지며, 관리자도 열람할 수 있습니다.'}</p>
                 <button className="faith-primary" disabled={!canSave || isSaving || isDevotionImagePreparing || activityBusy} type="button" onClick={() => void (devotionView === 'edit' ? handleUpdateEntry() : handleSaveEntry())}>
                   {isSaving ? '저장 중' : audience === 'public' ? '저장하고 피드에 공유' : '저장'}
                 </button>
@@ -3479,6 +3480,7 @@ export function MeditationApp({ entryActions, profileActions, activityId = '', a
                   </div>
               ) : null}
               {profileRecordTab==='friends'&&<ConnectionHub kind="inline" social={social} notifications={social.unread} enabled={notificationPreferences.loaded&&notificationPreferences.values.friends} onSignIn={onChurchSignIn}/>}
+              {profileRecordTab==='friends'&&<ReaderControls social={social}/>}
               {profileRecordTab==='prayer'?<ApplicationDiary key={currentUser?.uid||'guest'} uid={currentUser?.uid||''} today={todayKey}/>:null}
               {profileRecordTab === 'qna' ? (
                 <div className="faith-record-list">
