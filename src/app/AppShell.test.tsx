@@ -180,3 +180,30 @@ it('opens the chapel without waiting for unrelated scripture and gallery network
  expect(screen.queryByLabelText('MOA 시작 준비')).toBeNull()
  expect(screen.getByRole('main').hasAttribute('inert')).toBe(false)
 })
+
+import {reauthenticateWithCredential,updatePassword} from 'firebase/auth'
+vi.mock('firebase/auth',async original=>({
+ ...await original<typeof import('firebase/auth')>(),
+ reauthenticateWithCredential:vi.fn(), updatePassword:vi.fn()
+}))
+
+it.each(Array.from({length:10},(_,i)=>'ai'+String(i+1).padStart(2,'0')))('lets %s change only its own password after reauthentication',async uid=>{
+ const email=uid+'@moa-ai.app'
+ auth.user={uid,email,providerData:[{providerId:'password'}]} as User
+ render(<AppShell/>)
+ fireEvent.click(screen.getByRole('button',{name:'비밀번호 변경'}))
+ expect(screen.getByText(email)).toBeTruthy()
+ const fill=(label:RegExp,value:string)=>fireEvent.change(screen.getByLabelText(label),{target:{value}})
+ fill(/현재 비밀번호/,'old-test')
+ fill(/6자 이상/,'new-test')
+ fill(/새 비밀번호 확인/,'new-test')
+ vi.mocked(reauthenticateWithCredential).mockRejectedValueOnce({code:'auth/invalid-credential'})
+ fireEvent.click(screen.getByText('변경하기'))
+ await screen.findByText('현재 비밀번호를 확인해주세요.')
+ expect(updatePassword).not.toHaveBeenCalled()
+ fill(/현재 비밀번호/,'correct-test')
+ fireEvent.click(screen.getByText('변경하기'))
+ await screen.findByText('비밀번호가 변경되었습니다.')
+ expect(reauthenticateWithCredential).toHaveBeenLastCalledWith(auth.user,expect.objectContaining({providerId:'password'}))
+ expect(updatePassword).toHaveBeenCalledExactlyOnceWith(auth.user,'new-test')
+})

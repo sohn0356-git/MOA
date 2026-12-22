@@ -10,7 +10,6 @@ import {shouldShowInitialLaunch,markLaunchSeen} from '../lib/launchSession'
 import {useCallback,useEffect,useState} from 'react'
 import {AppLaunchScreen,type StartupContentState} from '../components/AppLaunchScreen'
 import {MeditationApp} from '../apps/meditation/MeditationApp'
-import {aiLoginAccounts} from '../data/aiAccounts'
 import {AppUpdateBanner} from '../components/AppUpdateBanner'
 import {useAuth} from '../hooks/useAuth'
 import {useFaithActivity} from '../hooks/useFaithActivity'
@@ -66,17 +65,17 @@ export function AppShell(){
           onActivityChange={activity.selectActivity} activityId={activityId} activityBusy={activity.isLoading || activity.isSwitching || isAuthMutating} entryActions={
           (
             <div className="faith-entry-account">
-              {(!user || aiLoginAccounts.some(account => account.email === user.email)) ? <button
+              {!user ? <button
                 className="faith-entry-google" type="button"
                 disabled={isAuthLoading || isAuthMutating || activity.isLoading || activity.isSwitching || Boolean(authError?.startsWith('Firebase configuration is missing:'))}
                 onClick={() => { void handleGoogleSignIn().catch(() => {}) }}
               ><span aria-hidden="true" className="faith-entry-google-mark">G</span><span>구글 로그인</span></button> : null}
-              {(!user || aiLoginAccounts.some(account=>account.email===user.email))&&<button className="faith-entry-google" type="button" aria-label="이메일 로그인" title="이메일 로그인" disabled={isAuthLoading||isAuthMutating||activity.isLoading||activity.isSwitching||Boolean(authError?.startsWith('Firebase configuration is missing:'))} onClick={()=>setEmailOpen(true)}><Mail size={14} aria-hidden="true"/><span>이메일</span></button>}
+              {!user&&<button className="faith-entry-google" type="button" aria-label="이메일 로그인" title="이메일 로그인" disabled={isAuthLoading||isAuthMutating||activity.isLoading||activity.isSwitching||Boolean(authError?.startsWith('Firebase configuration is missing:'))} onClick={()=>setEmailOpen(true)}><Mail size={14} aria-hidden="true"/><span>이메일</span></button>}
 
             </div>
           )
         } profileActions={(user||activityId)?<>
-          {user?.email && user.providerData?.some(p=>p.providerId==="password") && !aiLoginAccounts.some(a=>a.email===user.email) && <ChangePassword key={user.uid} user={user} disabled={isAuthMutating||activity.isLoading||activity.isSwitching}/>}
+          {user?.email && user.providerData?.some(p=>p.providerId==="password") && <ChangePassword key={user.uid} user={user} disabled={isAuthMutating||activity.isLoading||activity.isSwitching}/>}
           <button className="faith-entry-google" type="button" disabled={isAuthMutating||activity.isLoading||activity.isSwitching} onClick={()=>void handleSignOut()}>로그아웃</button></>:null} />
       </main>
       <AppInstallTip uid={user?.uid||''} ready={!activity.isLoading&&!activity.isSwitching&&!showLaunch&&!isUpdating&&!emailOpen&&!isAuthLoading&&!isAuthMutating&&!googlePending}/>
@@ -124,6 +123,7 @@ function ChangePassword({user,disabled}:{user:User;disabled:boolean}){
     <p role="status">비밀번호가 변경되었습니다.</p>
     <button type="button" className="faith-email-submit" onClick={()=>setState('closed')}>확인</button>
    </>:<form className="faith-email-form" aria-busy={saving} onSubmit={event=>{event.preventDefault();void submit(event.currentTarget)}}>
+    <p className="faith-email-intro">{user.email}</p>
     <input type="hidden" autoComplete="username" value={user.email||''}/>
     <label><span>현재 비밀번호</span><input required type="password" name="current" autoComplete="current-password" disabled={saving}/></label>
     <label><span>새 비밀번호 (6자 이상)</span><input required type="password" name="next" autoComplete="new-password" disabled={saving}/></label>
